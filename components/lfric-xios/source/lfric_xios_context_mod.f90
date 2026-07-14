@@ -20,7 +20,8 @@ module lfric_xios_context_mod
   use lfric_xios_file_mod,  only : lfric_xios_file_type
   use lfric_mpi_mod,        only : lfric_comm_type
   use log_mod,              only : log_event, log_scratch_space, &
-                                   log_level_error, log_level_debug
+                                   log_level_error, log_level_debug, &
+                                   log_level_info
   use lfric_xios_setup_mod, only : init_xios_calendar,   &
                                    init_xios_dimensions, &
                                    setup_xios_files
@@ -196,7 +197,7 @@ contains
     call this%communicator%barrier_mpi()
     call xios_close_context_definition()
     if ( LPROF ) call stop_timing(timing_id, 'xios.close_context_definition')
-    call log_event('XIOS context definition closed', log_level_debug)
+    call log_event('XIOS context definition closed', log_level_info)
 
     this%xios_context_initialised = .true.
 
