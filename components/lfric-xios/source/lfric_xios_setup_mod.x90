@@ -1072,7 +1072,7 @@ contains
     call xios_get_handle("domain_definition", domain_definition)
     if (xios_is_valid_domain(trim(domain_id))) then
       call log_event( "XIOS domain ['"//trim(domain_id)//"'] is already " // &
-                      "registered.", log_level_info)
+                      "registered.", log_level_debug)
     else
       call xios_add_child(domain_definition, new_domain, trim(domain_id))
     end if
