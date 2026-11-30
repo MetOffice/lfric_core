@@ -75,7 +75,7 @@ Compiler version macros
 -----------------------
 
 Each compiler's makefile also sets ``FPP_VERSION_MACROS``, which are always
-added to ``FPPFLAGS`` since no compiler defines them itself. The version is
+added to ``FPPFLAGS`` since no compiler defines these itself. The version is
 encoded as ``major*1000000 + minor*1000 + patch``, so version 12.2.0 is
 ``12002000``, allowing tests such as
 ``#if defined(GNU_FORTRAN) && (GNU_FORTRAN < 13000000)``.
