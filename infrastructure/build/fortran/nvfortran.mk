@@ -54,8 +54,6 @@ else
 	LDFLAGS_OPENMP = -mp
 endif
 
-FPP = nvfortran
-
 # Because Fortran source is preprocessed on import, it may be done by a
 # generic preprocessor such as cpp rather than the compiler. In that case the
 # compiler identification macros in FPP_COMPILER_MACROS are added to FPPFLAGS
