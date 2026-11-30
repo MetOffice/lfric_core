@@ -119,15 +119,9 @@ $(WORKING_DIR)/%.x90 | $$(dir $$@) $(WORKING_DIR)/kernel
 .PRECIOUS: $(WORKING_DIR)/%.x90
 # Perform preprocessing for big X90 files.
 #
-ifeq ("$(FORTRAN_COMPILER)", "nvfortran")
 $(WORKING_DIR)/%.x90: $(SOURCE_DIR)/%.X90 | $$(dir $$@)
 	$(call MESSAGE,Preprocessing algorithm, $(subst $(SOURCE_DIR)/,,$<))
-	$Q$(FPP) $(FPPFLAGS) $(MACRO_ARGS) -o $@ $<
-else
-$(WORKING_DIR)/%.x90: $(SOURCE_DIR)/%.X90 | $$(dir $$@)
-	$(call MESSAGE,Preprocessing algorithm, $(subst $(SOURCE_DIR)/,,$<))
-	$Q$(FPP) $(FPPFLAGS) $(MACRO_ARGS) $< $@
-endif
+	$Q$(FPP) $(FPPFLAGS) $(MACRO_ARGS) -o $@ $(FPP_INPUT_FLAGS) $<
 
 # Little x90 files are just copied to the workspace.
 #

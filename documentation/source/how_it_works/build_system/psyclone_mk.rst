@@ -29,6 +29,9 @@ existing directives in the source file.
     ``psykal`` method of operation to preprocess modules. There is no support
     for other PSyclone methods of operation in the LFRic Core library.
 
+.. note::
+    ``.X90`` algorithm files are preprocessed into ``.x90`` files before
+    PSyclone is applied. See :ref:`preprocessing` for details.
 
 To direct the build system to find a transformation script, certain GNU
 Make variables must be set. Namely, the ``OPTIMISATION_PATH`` and ``DSL``

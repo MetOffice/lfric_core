@@ -16,4 +16,5 @@ Build System
    configuration_meta
    library_import
    dependerator
+   preprocessing
    psyclone_mk

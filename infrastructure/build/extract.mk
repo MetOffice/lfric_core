@@ -51,11 +51,11 @@ macro_args := $(addprefix -D,$(PRE_PROCESS_MACROS))
 $(WORKING_DIR)/%.f90: $(SOURCE_DIR)/%.F90 | $(WORKING_DIR)
 	$(call MESSAGE,Preprocessing source, $<)
 	$Qmkdir -p $(dir $@)
-	$Q$(FPP) $(FPPFLAGS) $(include_args) $(macro_args) $< $@
+	$Q$(FPP) $(FPPFLAGS) $(include_args) $(macro_args) -o $@ $(FPP_INPUT_FLAGS) $<
 
 $(WORKING_DIR)/%.f90: $(WORKING_DIR)/%.F90
 	$(call MESSAGE,Preprocessing intermediate, $<)
-	$Q$(FPP) $(FPPFLAGS) $(include_args) $(macro_args) $< $@
+	$Q$(FPP) $(FPPFLAGS) $(include_args) $(macro_args) -o $@ $(FPP_INPUT_FLAGS) $<
 
 include $(LFRIC_BUILD)/lfric.mk
 include $(LFRIC_BUILD)/fortran.mk

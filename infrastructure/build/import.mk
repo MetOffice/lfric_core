@@ -5,6 +5,9 @@
 ##############################################################################
 export IGNORE_DEPENDENCIES += netcdf mpi mpi_f08 yaxt mod_oasis
 
+# Intel Fortran runtime library module, used for tracebacks.
+export IGNORE_DEPENDENCIES += ifcore
+
 # Sorry about the reverse logic: "if not defined no_mpi" really means: "if mpi"
 ifndef NO_MPI
  export EXTERNAL_DYNAMIC_LIBRARIES += yaxt yaxt_c

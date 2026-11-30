@@ -25,6 +25,7 @@ prepare-pfunit: $(patsubst %.pf,$(scratch_dir)/%.F90,$(PF_FILES)) \
 	          $(addsuffix /extract, $(scratch_dir))
 
 include $(LFRIC_BUILD)/lfric.mk
+include $(LFRIC_BUILD)/fortran.mk
 
 .PRECIOUS: $(scratch_dir)/$(PROJECT)_unit_tests.F90
 $(scratch_dir)/$(PROJECT)_unit_tests.F90: $(PFUNIT)/include/driver.F90 \
@@ -54,9 +55,9 @@ $(scratch_dir)/%.F90: $(scratch_dir)/%.pf
 $(scratch_dir)/%.pf: $(SOURCE_DIR)/%.PF
 	$(call MESSAGE,Preprocessing unit test, $<)
 	$Qmkdir -p $(dir $@)
-	$Q$(FPP) $(addprefix -I, $(PRE_PROCESS_INCLUDE_DIRS)) \
+	$Q$(FPP) $(FPPFLAGS) $(addprefix -I, $(PRE_PROCESS_INCLUDE_DIRS)) \
 	         $(addprefix -D, $(PRE_PROCESS_MACROS)) \
-	         <$< >$@
+	         -o $@ $(FPP_INPUT_FLAGS) $<
 
 $(scratch_dir):
 	$(call MESSAGE,Creating,$@)

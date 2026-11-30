@@ -78,8 +78,9 @@ endif
 
 DEPRULE_FLAGS = -moduleobjects
 
-# Because Fortran source is preprocessed on import, it is done by a Fortran
-# preprocessor, not the compiler. As such we have to set up the compiler
-# identification macros as though the compiler had done so.
+# Because Fortran source is preprocessed on import, it may be done by a
+# generic preprocessor such as cpp rather than the compiler. In that case the
+# compiler identification macros in FPP_COMPILER_MACROS are added to FPPFLAGS
+# as though the compiler had done so (see fortran.mk).
 #
-FPPFLAGS    = -P -D_CRAYFTN
+FPP_COMPILER_MACROS = -D_CRAYFTN

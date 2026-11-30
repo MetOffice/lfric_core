@@ -80,8 +80,9 @@ export FFLAGS_INTEL_EXTERNALS = -warn noexternals
 
 LDFLAGS_COMPILER =
 
-# Because Fortran source is preprocessed on import, it is done by a Fortran
-# preprocessor, not the compiler. As such we have to set up the compiler
-# identification macros as though the compiler had done so.
+# Because Fortran source is preprocessed on import, it may be done by a
+# generic preprocessor such as cpp rather than the compiler. In that case the
+# compiler identification macros in FPP_COMPILER_MACROS are added to FPPFLAGS
+# as though the compiler had done so (see fortran.mk).
 #
-FPPFLAGS = -P -D__INTEL_LLVM_COMPILER
+FPP_COMPILER_MACROS = -D__INTEL_LLVM_COMPILER
