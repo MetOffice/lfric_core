@@ -4,7 +4,7 @@
 # should have received as part of this distribution.
 ##############################################################################
 # Some content in this file was generated or refactored with assistance from
-# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #XXX.
+# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #514.
 #
 # Various things specific to the GNU Fortran compiler.
 ##############################################################################
