@@ -26,7 +26,8 @@ ifeq ($(shell test $(NVFORT_VERSION) -lt 0241100; echo $$?), 0)
   $(error nvFort is too old to build LFRic. Must be at least 24.11)
 endif
 
-F_MOD_SOURCE_ARG          = -I
+F_MOD_DESTINATION_ARG = -module$(SPACE)
+F_MOD_SOURCE_ARG      = -I
 
 FFLAGS_COMPILER           =
 FFLAGS_COMPILER          += -Mfree -Mpreprocess
