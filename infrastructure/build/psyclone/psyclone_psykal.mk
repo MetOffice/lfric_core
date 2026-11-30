@@ -3,8 +3,9 @@
 # For further details please refer to the file LICENCE which you
 # should have received as part of this distribution.
 ##############################################################################
-# Some of the content of this file has been produced with the assistance of
-# Met Office Github Copilot Enterprise."
+# Some content in this file was generated or refactored with assistance from
+# - Met Office GitHub Copilot Enterprise (model not recorded).
+# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #XXX.
 #
 # Run this make file to generate PSyKAl source in WORKING_DIR from algorithms
 # and kernels in SOURCE_DIR. Transformation scripts are sought in

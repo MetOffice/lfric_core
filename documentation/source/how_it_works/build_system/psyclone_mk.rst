@@ -4,6 +4,10 @@
     under which the code may be used.
    -----------------------------------------------------------------------------
 
+..
+   Some content in this file was generated or refactored with assistance from
+   - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #XXX.
+
 .. _psyclone_mk:
 
 PSyclone Transformation Scripts
