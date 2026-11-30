@@ -16,6 +16,14 @@ IFX_VERSION := $(shell ifx -v 2>&1 \
 
 $(info ** Chosen Intel oneAPI Fortran compiler version $(IFX_VERSION))
 
+# Compiler version encoded as major*1000000 + minor*1000 + patch, as used by
+# UM-derived source. These macros are always defined, whichever preprocessor
+# is used, since no compiler defines them itself.
+#
+FORTRAN_VERSION_CODE := $(shell ifx -v 2>&1 | cut -d' ' -f3 \
+     | awk -F . '/[0-9]\.[0-9]/ { printf "%d", $$1*1000000 + $$2*1000 + $$3 }')
+FPP_VERSION_MACROS = -DINTEL_FORTRAN=$(FORTRAN_VERSION_CODE)
+
 F_MOD_DESTINATION_ARG = -module$(SPACE)
 F_MOD_SOURCE_ARG      = -I
 FORTRAN_RUNTIME       =

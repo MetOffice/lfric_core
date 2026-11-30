@@ -52,6 +52,13 @@ to support a new preprocessor, add a file there which may set:
     itself. It defaults to true when the preprocessor is the Fortran compiler
     in use.
 
+``FPP_OPENMP_FLAGS``
+    Options which enable OpenMP, defining ``_OPENMP``, such as ``-fopenmp``
+    for ``cpp`` or ``-qopenmp`` for the Intel drivers. These are added to
+    ``FPPFLAGS`` when ``OPENMP`` is one of the ``FFLAG_GROUPS``, so
+    preprocessing matches compilation. The value of ``_OPENMP`` depends on
+    the preprocessor rather than the compiler.
+
 Compiler identification macros
 ------------------------------
 
@@ -60,10 +67,29 @@ Each compiler's makefile lists its identification macros, such as
 ``FPPFLAGS`` unless ``FPP_DEFINES_COMPILER_MACROS`` is set, so ``cpp`` gets
 them but ``ifx`` preprocessing for an ``ifx`` build does not.
 
+Compiler version macros
+-----------------------
+
+Each compiler's makefile also sets ``FPP_VERSION_MACROS``, which are always
+added to ``FPPFLAGS`` since no compiler defines them itself. The version is
+encoded as ``major*1000000 + minor*1000 + patch``, so version 12.2.0 is
+``12002000``, allowing tests such as
+``#if defined(GNU_FORTRAN) && (GNU_FORTRAN < 13000000)``.
+
+============= ===============================================
+Compiler      Macros
+============= ===============================================
+``gfortran``  ``GNU_FORTRAN``
+``ifx``       ``INTEL_FORTRAN``
+``ifort``     ``INTEL_FORTRAN``, ``IFORT_VERSION``
+``crayftn``   ``CRAY_FORTRAN``, ``CRAYFTN_VERSION``
+``nvfortran`` ``NVIDIA_FORTRAN``
+============= ===============================================
+
 Example
 -------
 
 When ``ifx`` is the preprocessor for an ``ifx`` build, an algorithm file is
 preprocessed with a command of the form::
 
-    ifx -P -Wp,-P -o working/example.x90 -free -fpp -Tf source/example.X90
+    ifx -P -Wp,-P -DINTEL_FORTRAN=2025001000 -o working/example.x90 -free -fpp -Tf source/example.X90

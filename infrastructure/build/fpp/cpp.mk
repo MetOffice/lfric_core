@@ -22,3 +22,7 @@ FPP_INPUT_FLAGS ?=
 # added from FPP_COMPILER_MACROS.
 #
 FPP_DEFINES_COMPILER_MACROS ?=
+
+# Enables OpenMP, defining _OPENMP.
+#
+FPP_OPENMP_FLAGS = -fopenmp

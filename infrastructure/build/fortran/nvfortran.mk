@@ -11,6 +11,14 @@
 #
 NVFORT_VERSION := $(shell nvfortran -V | awk '/^nvfortran +[0-9]+\.[0-9]+/ { split($$2, a, "[.-]"); printf "%03i%02i%02i\n", a[1],a[2],a[3] }')
 $(info ** Chosen Nvidia Fortran compiler version $(NVFORT_VERSION))
+
+# Compiler version encoded as major*1000000 + minor*1000 + patch, as used by
+# UM-derived source. These macros are always defined, whichever preprocessor
+# is used, since no compiler defines them itself.
+#
+FORTRAN_VERSION_CODE := $(shell echo $(NVFORT_VERSION) \
+     | awk '{ printf "%d", int($$1/10000)*1000000 + int($$1/100)%100*1000 + $$1%100 }')
+FPP_VERSION_MACROS = -DNVIDIA_FORTRAN=$(FORTRAN_VERSION_CODE)
 ifeq ($(shell test $(NVFORT_VERSION) -lt 0241100; echo $$?), 0)
   $(error nvFort is too old to build LFRic. Must be at least 24.11)
 endif

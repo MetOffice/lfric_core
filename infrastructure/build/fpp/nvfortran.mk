@@ -12,3 +12,7 @@ FPPFLAGS += -E
 # nvfortran needs no additional options before the input filename.
 #
 FPP_INPUT_FLAGS ?=
+
+# Enables OpenMP, defining _OPENMP.
+#
+FPP_OPENMP_FLAGS = -mp

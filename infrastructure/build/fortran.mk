@@ -52,6 +52,8 @@ include $(LFRIC_BUILD)/fortran/$(FORTRAN_COMPILER).mk
 # FPPFLAGS: append (+=) any options the preprocessor always needs, including
 #           the one which suppresses line markers.
 # FPP_INPUT_FLAGS: options placed immediately before the input filename.
+# FPP_OPENMP_FLAGS: options which enable OpenMP, defining _OPENMP. These are
+#                   used when OPENMP is one of the FFLAG_GROUPS.
 # FPP_DEFINES_COMPILER_MACROS: non-empty if the preprocessor defines the
 #                              compiler identification macros itself. This
 #                              defaults to true when the preprocessor is the
@@ -72,6 +74,13 @@ FPP_DEFINES_COMPILER_MACROS ?= $(filter $(FORTRAN_COMPILER),$(FPP_NAME))
 
 ifeq ($(FPP_DEFINES_COMPILER_MACROS),)
   FPPFLAGS += $(FPP_COMPILER_MACROS)
+endif
+FPPFLAGS += $(FPP_VERSION_MACROS)
+
+# Preprocess with OpenMP to match compilation, so that _OPENMP is defined.
+#
+ifneq ($(filter OPENMP,$(FFLAG_GROUPS)),)
+  FPPFLAGS += $(FPP_OPENMP_FLAGS)
 endif
 
 export FORTRAN_COMPILER F_MOD_DESTINATION_ARG F_MOD_SOURCE_ARG FPP FPPFLAGS FPP_INPUT_FLAGS

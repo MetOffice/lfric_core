@@ -22,6 +22,12 @@ module sample_mod
   implicit none
   integer, parameter :: value = TEST_VALUE
   character(*), parameter :: text = 'left' // 'right'
+#if defined(GNU_FORTRAN) || defined(INTEL_FORTRAN)
+  logical, parameter :: versioned = .true.
+#endif
+#ifdef _OPENMP
+  logical, parameter :: openmp = .true.
+#endif
 end module sample_mod
 """
 
@@ -37,10 +43,13 @@ class PreprocessingTest(unittest.TestCase):
                     if not shutil.which(compiler) or not shutil.which(preprocessor):
                         self.skipTest("Compiler or preprocessor is unavailable")
                     for kind in ("source", "intermediate", "algorithm"):
-                        with self.subTest(kind=kind):
-                            self.check_preprocessing(compiler, preprocessor, kind)
+                        for openmp in (False, True):
+                            with self.subTest(kind=kind, openmp=openmp):
+                                self.check_preprocessing(
+                                    compiler, preprocessor, kind, openmp
+                                )
 
-    def check_preprocessing(self, compiler, preprocessor, kind):
+    def check_preprocessing(self, compiler, preprocessor, kind, openmp):
         """Run the actual make rule in an isolated source and working tree."""
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
@@ -67,6 +76,7 @@ class PreprocessingTest(unittest.TestCase):
                     f"SOURCE_DIR={source}", f"WORKING_DIR={working}",
                     f"FC={compiler}", f"FPP={fpp}",
                     "PRE_PROCESS_MACROS=TEST_VALUE=42", "SHELL=/bin/bash",
+                    f"FFLAG_GROUPS={'OPENMP' if openmp else ''}",
                     str(target),
                 ],
                 cwd=directory,
@@ -81,6 +91,11 @@ class PreprocessingTest(unittest.TestCase):
             self.assertIn("integer, parameter :: value = 42", output)
             self.assertIn("'left' // 'right'", output)
             self.assertNotIn("TEST_VALUE", output)
+            self.assertIn("versioned = .true.", output)
+            if openmp:
+                self.assertIn("openmp = .true.", output)
+            else:
+                self.assertNotIn("openmp = .true.", output)
             self.assertNotIn("module sample_mod", result.stdout)
             self.assertFalse(list(directory.rglob("*.i90")))
             self.assertNotRegex(output, r"(?m)^#", "line markers must be suppressed")

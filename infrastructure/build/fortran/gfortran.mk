@@ -13,6 +13,14 @@ GFORTRAN_VERSION := $(shell $(FC) -dumpversion 2>&1 \
                     | awk -F . '{ printf "%02i%02i%02i", $$1, $$2, $$3 }')
 $(info ** Chosen GNU Fortran compiler version $(GFORTRAN_VERSION))
 
+# Compiler version encoded as major*1000000 + minor*1000 + patch, as used by
+# UM-derived source. These macros are always defined, whichever preprocessor
+# is used, since no compiler defines them itself.
+#
+FORTRAN_VERSION_CODE := $(shell $(FC) -dumpfullversion -dumpversion 2>&1 \
+     | awk -F . '{ printf "%d", $$1*1000000 + $$2*1000 + $$3 }')
+FPP_VERSION_MACROS = -DGNU_FORTRAN=$(FORTRAN_VERSION_CODE)
+
 ifeq ($(shell test $(GFORTRAN_VERSION) -lt 040900; echo $$?), 0)
   $(error GFortran is too old to build dynamo. Must be at least 4.9.0)
 endif

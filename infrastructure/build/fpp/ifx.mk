@@ -14,3 +14,7 @@ FPPFLAGS += -P -Wp,-P
 # extension. -Tf must immediately precede the input filename.
 #
 FPP_INPUT_FLAGS ?= -free -fpp -Tf
+
+# Enables OpenMP, defining _OPENMP.
+#
+FPP_OPENMP_FLAGS = -qopenmp
