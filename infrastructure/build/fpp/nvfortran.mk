@@ -8,6 +8,12 @@
 #
 # Settings for using nvfortran as preprocessor.
 #
+# nvfortran is not currently supported as a preprocessor, so this file will
+# error if it is used.
+# Output of the files isn't adhering to the output location specified by the -o
+# option.
+$(error nvfortran is not currently supported as a preprocessor please use cpp instead)
+
 # Preprocess only, do not compile.
 #
 FPPFLAGS += -E
