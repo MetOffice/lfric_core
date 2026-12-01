@@ -82,7 +82,7 @@ function get_exchange_map( self, &
 
   type(exchange_map_type), pointer :: exchange_maps
 
-  type(mesh_type), intent(in), pointer :: mesh
+  type(mesh_type), intent(in) :: mesh
 
   integer(i_def), intent(in) :: ndata
   integer(i_def), intent(in) :: halo_depth
@@ -194,7 +194,7 @@ function get_exchange_maps_from_list(self, &
 
   class(exchange_map_collection_type), intent(inout) :: self
 
-  type(mesh_type), intent(in), pointer :: mesh
+  type(mesh_type), intent(in) :: mesh
 
   integer(i_def),  intent(in) :: ndata
   integer(i_def),  intent(in) :: halo_depth

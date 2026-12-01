@@ -341,9 +341,11 @@ contains
   !> @param[in]     fs          Function space to create field on
   subroutine initialise_field(self, position, fs)
     implicit none
-    class(field_vector_type ),          intent(inout) :: self
-    integer(kind=i_def),                intent(in)    :: position
-    type(function_space_type), pointer, intent(in)    :: fs
+    class(field_vector_type ), intent(inout) :: self
+
+    integer(kind=i_def), intent(in) :: position
+
+    type(function_space_type), intent(in) :: fs
 
     if (position > size(self%vector)) then
        write(log_scratch_space,'(A,2(":",I2))') &
