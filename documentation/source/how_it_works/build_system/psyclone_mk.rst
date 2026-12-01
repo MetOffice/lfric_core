@@ -4,6 +4,10 @@
     under which the code may be used.
    -----------------------------------------------------------------------------
 
+..
+   Some content in this file was generated or refactored with assistance from
+   - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #514.
+
 .. _psyclone_mk:
 
 PSyclone Transformation Scripts
@@ -29,6 +33,9 @@ existing directives in the source file.
     ``psykal`` method of operation to preprocess modules. There is no support
     for other PSyclone methods of operation in the LFRic Core library.
 
+.. note::
+    ``.X90`` algorithm files are preprocessed into ``.x90`` files before
+    PSyclone is applied. See :ref:`preprocessing` for details.
 
 To direct the build system to find a transformation script, certain GNU
 Make variables must be set. Namely, the ``OPTIMISATION_PATH`` and ``DSL``

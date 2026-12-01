@@ -3,8 +3,9 @@
 # For further details please refer to the file LICENCE which you
 # should have received as part of this distribution.
 ##############################################################################
-# Some of the content of this file has been produced with the assistance of
-# Met Office Github Copilot Enterprise."
+# Some content in this file was generated or refactored with assistance from
+# - Met Office GitHub Copilot Enterprise (model not recorded).
+# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #514.
 #
 # Run this make file to generate PSyKAl source in WORKING_DIR from algorithms
 # and kernels in SOURCE_DIR. Transformation scripts are sought in
@@ -51,7 +52,8 @@ ALGORITHM_f_FILES := $(patsubst $(SOURCE_DIR)/%.x90, \
                                 $(shell find $(SOURCE_DIR) -name '*.x90' -print))
 
 DIRECTORIES := $(patsubst $(SOURCE_DIR)%,$(WORKING_DIR)%, \
-                          $(shell find $(SOURCE_DIR) -type d -printf '%p/\n'))
+                          $(shell find $(SOURCE_DIR) -type d -printf '%p/\n')) \
+			  $(WORKING_DIR)/kernel
 PSYCLONE_CONFIG_FILE ?= $(CORE_ROOT_DIR)/etc/psyclone.cfg
 
 .PHONY: psyclone
@@ -74,7 +76,7 @@ $$(SOURCE_DIR)/psy/$$(notdir $$*)_psy.f90 $(WORKING_DIR)/%_psy.f90
 # Where an optimisation script exists for a specific file, use it.
 #
 $(WORKING_DIR)/%.f90 $(WORKING_DIR)/%_psy.f90: \
-$(WORKING_DIR)/%.x90 $$(OPTIMISATION_PATH)/$(DSL)/$$*.py | $$(dir $$@)
+$(WORKING_DIR)/%.x90 $$(OPTIMISATION_PATH)/$(DSL)/$$*.py | $$(dir $$@) $(WORKING_DIR)/kernel
 	$(call MESSAGE,PSyclone - local optimisation,$(subst $(SOURCE_DIR)/,,$<))
 	$QPYTHONPATH=$(LFRIC_BUILD)/psyclone:$$PYTHONPATH $(PSYCLONE) -api lfric \
 	           -d $(WORKING_DIR) \
@@ -89,7 +91,7 @@ $(WORKING_DIR)/%.x90 $$(OPTIMISATION_PATH)/$(DSL)/$$*.py | $$(dir $$@)
 # Where a global optimisation script exists, use it.
 #
 $(WORKING_DIR)/%.f90 $(WORKING_DIR)/%_psy.f90: \
-$(WORKING_DIR)/%.x90 $(OPTIMISATION_PATH)/$(DSL)/global.py | $$(dir $$@)
+$(WORKING_DIR)/%.x90 $(OPTIMISATION_PATH)/$(DSL)/global.py | $$(dir $$@) $(WORKING_DIR)/kernel
 	$(call MESSAGE,PSyclone - global optimisation,$(subst $(SOURCE_DIR)/,,$<))
 	$QPYTHONPATH=$(LFRIC_BUILD)/psyclone:$$PYTHONPATH $(PSYCLONE) -api lfric \
 	           -d $(WORKING_DIR) \
@@ -104,7 +106,7 @@ $(WORKING_DIR)/%.x90 $(OPTIMISATION_PATH)/$(DSL)/global.py | $$(dir $$@)
 # Where no optimisation script exists, don't use it.
 #
 $(WORKING_DIR)/%.f90 $(WORKING_DIR)/%_psy.f90: \
-$(WORKING_DIR)/%.x90 | $$(dir $$@)
+$(WORKING_DIR)/%.x90 | $$(dir $$@) $(WORKING_DIR)/kernel
 	$(call MESSAGE,PSyclone,$(subst $(SOURCE_DIR)/,,$<))
 	$QPYTHONPATH=$(LFRIC_BUILD)/psyclone:$$PYTHONPATH $(PSYCLONE) -api lfric \
 	           -l all -d $(WORKING_DIR) \
@@ -118,24 +120,18 @@ $(WORKING_DIR)/%.x90 | $$(dir $$@)
 .PRECIOUS: $(WORKING_DIR)/%.x90
 # Perform preprocessing for big X90 files.
 #
-ifeq ("$(FORTRAN_COMPILER)", "nvfortran")
 $(WORKING_DIR)/%.x90: $(SOURCE_DIR)/%.X90 | $$(dir $$@)
-	$(call MESSAGE,Preprocessing, $(subst $(SOURCE_DIR)/,,$<))
-	$Q$(FPP) $(FPPFLAGS) $(MACRO_ARGS) -o $@ $<
-else
-$(WORKING_DIR)/%.x90: $(SOURCE_DIR)/%.X90 | $$(dir $$@)
-	$(call MESSAGE,Preprocessing, $(subst $(SOURCE_DIR)/,,$<))
-	$Q$(FPP) $(FPPFLAGS) $(MACRO_ARGS) $< $@
-endif
+	$(call MESSAGE,Preprocessing algorithm, $(subst $(SOURCE_DIR)/,,$<))
+	$Q$(FPP) $(FPPFLAGS) $(MACRO_ARGS) -o $@ $(FPP_INPUT_FLAGS) $<
 
 # Little x90 files are just copied to the workspace.
 #
 $(WORKING_DIR)/%.x90: $(SOURCE_DIR)/%.x90 | $$(dir $$@)
-	$(call MESSAGE,Copying, $(subst $(SOURCE_DIR)/,,$<))
+	$(call MESSAGE,Copying algorithm, $(subst $(SOURCE_DIR)/,,$<))
 	$Qcp $< $@
 
 # Create directories in the workspace as needed.
 #
-$(DIRECTORIES):
+$(DIRECTORIES) $(WORKING_DIR)/kernel:
 	$(call MESSAGE,Creating,$@)
 	$Qmkdir -p $@

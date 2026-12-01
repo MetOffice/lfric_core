@@ -3,6 +3,9 @@
 # For further details please refer to the file LICENCE which you
 # should have received as part of this distribution.
 ##############################################################################
+# Some content in this file was generated or refactored with assistance from
+# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #514.
+#
 # Various things specific to the Cray Fortran compiler.
 ##############################################################################
 #
@@ -13,6 +16,14 @@ CRAYFTN_VERSION := $(shell ftn -V 2>&1 \
                      | awk -F "[. ]" '/[0-9]\.[0-9]\.[0-9]/ { printf "%03i%03i%03i", $$5,$$6,$$7}' )
 
 $(info ** Chosen Cray Fortran compiler version $(CRAYFTN_VERSION))
+
+# Compiler version encoded as major*1000000 + minor*1000 + patch, as used by
+# UM-derived source. These macros are always defined, whichever preprocessor
+# is used, since no compiler defines them itself.
+#
+FORTRAN_VERSION_CODE := $(shell echo $(CRAYFTN_VERSION) | awk '{ printf "%d", $$1 }')
+FPP_VERSION_MACROS = -DCRAY_FORTRAN=$(FORTRAN_VERSION_CODE) \
+                     -DCRAYFTN_VERSION=$(FORTRAN_VERSION_CODE)
 
 ifeq ($(shell test $(CRAYFTN_VERSION) -lt 008007000; echo $$?), 0)
   $(error CrayFTN is too old. It must be at least 8.7.0)
@@ -78,4 +89,9 @@ endif
 
 DEPRULE_FLAGS = -moduleobjects
 
-FPPFLAGS    = -P
+# Because Fortran source is preprocessed on import, it may be done by a
+# generic preprocessor such as cpp rather than the compiler. In that case the
+# compiler identification macros in FPP_COMPILER_MACROS are added to FPPFLAGS
+# as though the compiler had done so (see fortran.mk).
+#
+FPP_COMPILER_MACROS = -D_CRAYFTN
