@@ -147,28 +147,6 @@ class FortranAnalyser(Analyser):
             r"^\s*#", flags=re.MULTILINE
         )
 
-        # The include and macro arguments never change between files so they
-        # are built once here. Previously they were appended to self._fpp on
-        # every call to analyse() which, when more than one file is handled
-        # by a single process, causes the command line to grow without bound.
-        #
-        self.__preprocess_arguments: List[str] = []
-        for path in self.__preprocess_include_paths:
-            self.__preprocess_arguments.append("-I" + str(path))
-        for name, macro in self.__preprocess_macros.items():
-            if macro:
-                self.__preprocess_arguments.append(f"-D{name}={macro}")
-            else:
-                self.__preprocess_arguments.append("-D" + name)
-
-        # Recognises anything which the preprocessor might act on. If a file
-        # holds none of these it may be read directly, saving a process
-        # launch.
-        #
-        self.__preprocessor_directive_pattern = re.compile(
-            r"^\s*#", flags=re.MULTILINE
-        )
-
         # Patterns to recognise scoping units
         #
         self._programPattern = re.compile(
