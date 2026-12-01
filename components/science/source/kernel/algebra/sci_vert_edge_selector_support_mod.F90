@@ -1,4 +1,3 @@
-
 !-----------------------------------------------------------------------------
 ! (C) Crown copyright Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
@@ -74,24 +73,24 @@ subroutine compute_vert_edge_selector(                                         &
 
     s = 0
 
-    if (vert_edge_counter(map_w1v(1)) == 0) then
+    if (vert_edge_counter(map_w1v(SW)) == 0) then
       s = s + sw_bit
-      vert_edge_counter(map_w1v(1)) = 1
+      vert_edge_counter(map_w1v(SW)) = 1
     end if
 
-    if (vert_edge_counter(map_w1v(2)) == 0) then
+    if (vert_edge_counter(map_w1v(SE)) == 0) then
       s = s + se_bit
-      vert_edge_counter(map_w1v(2)) = 1
+      vert_edge_counter(map_w1v(SE)) = 1
     end if
 
-    if (vert_edge_counter(map_w1v(3)) == 0) then
+    if (vert_edge_counter(map_w1v(NE)) == 0) then
       s = s + ne_bit
-      vert_edge_counter(map_w1v(3)) = 1
+      vert_edge_counter(map_w1v(NE)) = 1
     end if
 
-    if (vert_edge_counter(map_w1v(4)) == 0) then
+    if (vert_edge_counter(map_w1v(NW)) == 0) then
       s = s + nw_bit
-      vert_edge_counter(map_w1v(4)) = 1
+      vert_edge_counter(map_w1v(NW)) = 1
     end if
 
     vert_edge_selector(idx) = s

@@ -2,7 +2,6 @@
 ! (C) Crown copyright Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
-!-----------------------------------------------------------------------------
 ! Some of the content of this file has been produced with the assistance of
 ! Met Office Github Copilot Enterprise
 !-----------------------------------------------------------------------------
@@ -82,8 +81,8 @@ contains
 
     ! Own all four horizontal directions (W, E, S, N) and all four vertical
     ! edges (SW, SE, NE, NW) in this column
-    face_selector_ew(1)   = 2
-    face_selector_ns(1)   = 2
+    face_selector_ew(1) = 2
+    face_selector_ns(1) = 2
     vert_edge_selector(1) = 15
 
     uvw(:) = 0.0_r_def
@@ -93,7 +92,7 @@ contains
     ! Populate the horizontal-edge component: bottom and top value per
     ! direction
     do i = 1, 4
-      uv(map_w1h(i))     = 100.0_r_def*real(i,r_def)
+      uv(map_w1h(i)) = 100.0_r_def*real(i,r_def)
       uv(map_w1h(i) + 1) = 100.0_r_def*real(i,r_def) + 1.0_r_def
     end do
     ! Populate the vertical-edge component (local dofs 1-4 for SW,SE,NE,NW)
@@ -101,7 +100,7 @@ contains
       w(map_w1v(i)) = 100.0_r_def*real(i+4,r_def)
     end do
 
-    call combine_w1_field_code(nlayers,                             &
+    call combine_w1_field_code( nlayers,                            &
                                 uvw, uv, w,                         &
                                 face_selector_ew, face_selector_ns, &
                                 vert_edge_selector,                 &

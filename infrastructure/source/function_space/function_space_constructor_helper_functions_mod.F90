@@ -312,9 +312,8 @@ contains
       ! Dofs are located at the vertical components of W1, giving variables
       ! the values of the second term in the sums in the W1 case.
       !
-      ! On a side face, only the vertical-tangent component (degree k_h in
-      ! the horizontal, perpendicular direction) belongs to W1V; horizontal
-      ! (top/bottom) faces carry no vertical-tangent dofs.
+      ! When k_h > 0, there are vertical DoFs associated with side faces.
+      ! There are never vertical DoFs associated with top faces.
       ndof_edge_h = 0
       ndof_edge_v = (k_v + 1)
       ndof_face_h = k_h*(k_v + 1)
@@ -326,10 +325,8 @@ contains
       ! Dofs are located at the horizontal components of W1, giving variables
       ! the values of the first term in the sums in the W1 case.
       !
-      ! On a side face, only the horizontal-tangent component (degree k_v in
-      ! the vertical, perpendicular direction) belongs to W1H; on top/bottom
-      ! faces both tangential components are horizontal-tangent, so both
-      ! belong to W1H.
+      ! When k_v > 0, there are horizontal DoFs associated with side faces.
+      ! When k_h > 0, there are horizontal DoFs associated with top faces.
       ndof_edge_h = (k_h + 1)
       ndof_edge_v = 0
       ndof_face_h = k_v*(k_h + 1)
