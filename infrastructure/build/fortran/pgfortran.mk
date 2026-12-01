@@ -3,6 +3,9 @@
 # For further details please refer to the file LICENCE which you
 # should have received as part of this distribution.
 ##############################################################################
+# Some content in this file was generated or refactored with assistance from
+# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #514.
+#
 # Various things specific to the Portland Fortran compiler.
 ##############################################################################
 #
@@ -34,11 +37,12 @@ FFLAGS_FORTRAN_STANDARD   =
 
 LDFLAGS_COMPILER = -g
 
-# Because Fortran source is preprocessed on import, it is done by a Fortran
-# preprocessor, not the compiler. As such we have to set up the compiler
-# identification macros as though the compiler had done so.
+# Because Fortran source is preprocessed on import, it may be done by a
+# generic preprocessor such as cpp rather than the compiler. In that case the
+# compiler identification macros in FPP_COMPILER_MACROS are added to FPPFLAGS
+# as though the compiler had done so (see fortran.mk).
 #
 # As of 17/11/2026, I was unable to find any PGFortran documentation which
 # listed its special macros.
 #
-FPPFLAGS = -P
+FPP_COMPILER_MACROS =
