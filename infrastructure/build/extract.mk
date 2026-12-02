@@ -3,6 +3,8 @@
 # For further details please refer to the file LICENCE which you
 # should have received as part of this distribution.
 ##############################################################################
+# Some content in this file was generated or refactored with assistance from
+# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #514.
 #
 # Run this make file to copy a source tree from SOURCE_DIR to WORKING_DIR
 #
@@ -51,11 +53,11 @@ macro_args := $(addprefix -D,$(PRE_PROCESS_MACROS))
 $(WORKING_DIR)/%.f90: $(SOURCE_DIR)/%.F90 | $(WORKING_DIR)
 	$(call MESSAGE,Preprocessing source, $<)
 	$Qmkdir -p $(dir $@)
-	$Q$(FPP) $(FPPFLAGS) $(include_args) $(macro_args) $< $@
+	$Q$(FPP) $(FPPFLAGS) $(include_args) $(macro_args) -o $@ $(FPP_INPUT_FLAGS) $<
 
 $(WORKING_DIR)/%.f90: $(WORKING_DIR)/%.F90
 	$(call MESSAGE,Preprocessing intermediate, $<)
-	$Q$(FPP) $(FPPFLAGS) $(include_args) $(macro_args) $< $@
+	$Q$(FPP) $(FPPFLAGS) $(include_args) $(macro_args) -o $@ $(FPP_INPUT_FLAGS) $<
 
 include $(LFRIC_BUILD)/lfric.mk
 include $(LFRIC_BUILD)/fortran.mk

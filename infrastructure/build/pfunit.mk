@@ -3,6 +3,8 @@
 # For further details please refer to the file LICENCE which you
 # should have received as part of this distribution.
 ##############################################################################
+# Some content in this file was generated or refactored with assistance from
+# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #514.
 #
 # Run this make file to generate pFUnit source in WORKING_DIR from test
 # descriptions in SOURCE_DIR.
@@ -25,6 +27,7 @@ prepare-pfunit: $(patsubst %.pf,$(scratch_dir)/%.F90,$(PF_FILES)) \
 	          $(addsuffix /extract, $(scratch_dir))
 
 include $(LFRIC_BUILD)/lfric.mk
+include $(LFRIC_BUILD)/fortran.mk
 
 .PRECIOUS: $(scratch_dir)/$(PROJECT)_unit_tests.F90
 $(scratch_dir)/$(PROJECT)_unit_tests.F90: $(PFUNIT)/include/driver.F90 \
@@ -54,9 +57,9 @@ $(scratch_dir)/%.F90: $(scratch_dir)/%.pf
 $(scratch_dir)/%.pf: $(SOURCE_DIR)/%.PF
 	$(call MESSAGE,Preprocessing unit test, $<)
 	$Qmkdir -p $(dir $@)
-	$Q$(FPP) $(addprefix -I, $(PRE_PROCESS_INCLUDE_DIRS)) \
+	$Q$(FPP) $(FPPFLAGS) $(addprefix -I, $(PRE_PROCESS_INCLUDE_DIRS)) \
 	         $(addprefix -D, $(PRE_PROCESS_MACROS)) \
-	         <$< >$@
+	         -o $@ $(FPP_INPUT_FLAGS) $<
 
 $(scratch_dir):
 	$(call MESSAGE,Creating,$@)

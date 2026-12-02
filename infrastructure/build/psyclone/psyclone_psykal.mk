@@ -3,8 +3,9 @@
 # For further details please refer to the file LICENCE which you
 # should have received as part of this distribution.
 ##############################################################################
-# Some of the content of this file has been produced with the assistance of
-# Met Office Github Copilot Enterprise."
+# Some content in this file was generated or refactored with assistance from
+# - Met Office GitHub Copilot Enterprise (model not recorded).
+# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #514.
 #
 # Run this make file to generate PSyKAl source in WORKING_DIR from algorithms
 # and kernels in SOURCE_DIR. Transformation scripts are sought in
@@ -119,15 +120,9 @@ $(WORKING_DIR)/%.x90 | $$(dir $$@) $(WORKING_DIR)/kernel
 .PRECIOUS: $(WORKING_DIR)/%.x90
 # Perform preprocessing for big X90 files.
 #
-ifeq ("$(FORTRAN_COMPILER)", "nvfortran")
 $(WORKING_DIR)/%.x90: $(SOURCE_DIR)/%.X90 | $$(dir $$@)
 	$(call MESSAGE,Preprocessing algorithm, $(subst $(SOURCE_DIR)/,,$<))
-	$Q$(FPP) $(FPPFLAGS) $(MACRO_ARGS) -o $@ $<
-else
-$(WORKING_DIR)/%.x90: $(SOURCE_DIR)/%.X90 | $$(dir $$@)
-	$(call MESSAGE,Preprocessing algorithm, $(subst $(SOURCE_DIR)/,,$<))
-	$Q$(FPP) $(FPPFLAGS) $(MACRO_ARGS) $< $@
-endif
+	$Q$(FPP) $(FPPFLAGS) $(MACRO_ARGS) -o $@ $(FPP_INPUT_FLAGS) $<
 
 # Little x90 files are just copied to the workspace.
 #
