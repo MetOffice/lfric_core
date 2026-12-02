@@ -3,7 +3,13 @@
 # The file LICENCE, distributed with this code, contains details of the terms
 # under which the code may be used.
 ##############################################################################
+# Some content in this file was generated or refactored with assistance from
+# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #514.
+
 export IGNORE_DEPENDENCIES += netcdf mpi mpi_f08 yaxt mod_oasis
+
+# Intel Fortran runtime library module, used for tracebacks.
+export IGNORE_DEPENDENCIES += ifcore
 
 # Sorry about the reverse logic: "if not defined no_mpi" really means: "if mpi"
 ifndef NO_MPI
