@@ -3,6 +3,9 @@
 # For further details please refer to the file LICENCE which you
 # should have received as part of this distribution.
 ##############################################################################
+# Some content in this file was generated or refactored with assistance from
+# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #514.
+#
 # Various things specific to the Intel Fortran compiler.
 ##############################################################################
 #
@@ -14,6 +17,15 @@ IFORT_VERSION := $(shell ifort -v 2>&1 \
                        | awk -F "." '/[0-9]\.[0-9]/ { yy = $$1 % 100; printf "%03i%02i%02i\n", yy,$$2,$$3}' )
 
 $(info ** Chosen Intel Fortran compiler version $(IFORT_VERSION))
+
+# Compiler version encoded as major*1000000 + minor*1000 + patch, as used by
+# UM-derived source. These macros are always defined, whichever preprocessor
+# is used, since no compiler defines them itself.
+#
+FORTRAN_VERSION_CODE := $(shell ifort -v 2>&1 | cut -d' ' -f3 \
+     | awk -F . '/[0-9]\.[0-9]/ { printf "%d", $$1*1000000 + $$2*1000 + $$3 }')
+FPP_VERSION_MACROS = -DINTEL_FORTRAN=$(FORTRAN_VERSION_CODE) \
+                     -DIFORT_VERSION=$(FORTRAN_VERSION_CODE)
 
 ifeq ($(shell test $(IFORT_VERSION) -lt 0150001; echo $$?), 0)
   $(error IFort is too old to build dynamo. Must be at least 15.0.1)
@@ -109,4 +121,9 @@ endif
 
 LDFLAGS_COMPILER =
 
-FPPFLAGS = -P
+# Because Fortran source is preprocessed on import, it may be done by a
+# generic preprocessor such as cpp rather than the compiler. In that case the
+# compiler identification macros in FPP_COMPILER_MACROS are added to FPPFLAGS
+# as though the compiler had done so (see fortran.mk).
+#
+FPP_COMPILER_MACROS = -D__INTEL_COMPILER
