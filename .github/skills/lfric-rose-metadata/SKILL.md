@@ -87,7 +87,18 @@ value-titles=Small, Jumbo, Battered, Curry
 
 ## Relevance and validation constraints
 
-- Use `trigger` wherever possible so users see only settings relevant to their configuration. Trigger-ignored settings are not emitted into generated namelist input files. Keep variables that trigger a namelist outside that namelist, and put each trigger condition on the metadata entry supplying that condition, not on unrelated entries.
+- Use `trigger` wherever possible so users see only settings relevant to their configuration. Trigger-ignored settings are not emitted into generated namelist input files. Rose trigger direction is `trigger=<target path>: <condition>`: put the `trigger` property on the controlling/source setting, and put the setting or namelist to activate in its target path. The condition is evaluated against the value of the setting carrying the `trigger` property (`this` refers to that value when used); it is not evaluated against the target's value or datatype. Thus, a logical setting can trigger a real-valued threshold:
+
+  ```ini
+  [namelist:foo=enabled]
+  type=logical
+  trigger=namelist:foo=threshold: .true.;
+
+  [namelist:foo=threshold]
+  type=real
+  ```
+
+  Here the threshold is active when `enabled` is true. For a trigger that activates an entire namelist, keep the controlling setting outside the target namelist. A member-level trigger may target another member in the same namelist.
 - When the same condition controls every member of a namelist, target the whole namelist in the controlling entry's `trigger` rather than listing every member separately. If the whole namelist can be trigger-ignored so that no active instances remain, every Rose file-output `source` entry referencing it must mark that source as optional using parentheses, for example `(namelist:bert)`. Apply this to application configurations and their applicable optional configurations or templates; preserve any existing instance selector inside the parentheses for repeated namelists. This is file-output optionality, not a reason to set individual members to `compulsory=false`, and it does not replace checking whether application code requires the namelist.
 - Flag any metadata or request that trigger-ignores every member of a namelist while the namelist itself stays active, as this produces an empty namelist in the configuration file (for example `&a_namelist` followed by `/`). Explain the problem and instead trigger-ignore the whole namelist from the controlling entry, applying the optional `source` rule above, or revise the member triggers so at least one member is always active. Check combined trigger conditions for this case during writing and review.
 - Conditions targeting the same setting combine with logical AND. For example, a geometry choice and a profile choice can each trigger the same specialised namelist; both conditions must hold. Check combined conditions for accidentally unreachable inputs.
