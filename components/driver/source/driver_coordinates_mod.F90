@@ -717,9 +717,10 @@ contains
           end if
           call xyz2llr(v_xyz(1),v_xyz(2),v_xyz(3),v_lon,v_lat,v_r)
 
-          ! If cell spans the dateline, adjust the negative longitudes
-          if ( max_lon - min_lon > PI ) then
-            if ( v_lon < 0.0_r_def ) v_lon = v_lon + 2.0_r_def*PI
+          ! If cell spans the dateline (i.e. max_lon - min_lon > PI), adjust
+          ! the lower longitudes by adding 2*PI
+          if ( max_lon - v_lon > PI ) then
+            v_lon = v_lon + 2.0_r_def*PI
           end if
 
           longitude = longitude + interp_weight*v_lon
