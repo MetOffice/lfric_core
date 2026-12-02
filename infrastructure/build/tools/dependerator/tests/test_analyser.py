@@ -4,6 +4,9 @@
 # For further details please refer to the file LICENCE which you
 # should have received as part of this distribution.
 ##############################################################################
+# Some content in this file was generated or refactored with assistance from
+# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #514.
+
 from pathlib import Path
 from textwrap import dedent
 
@@ -807,3 +810,81 @@ class TestFortranAnalyser:
                 Path("special_thread_sauce_mod.f90"),
             )
         ]
+
+    def test_preprocess_command(self, database, tmp_path, monkeypatch):
+        """
+        Ensure preprocessing matches the build: FPPFLAGS follow the program,
+        output is read from the "-o" file and FPP_INPUT_FLAGS immediately
+        precede the input filename.
+        """
+        arguments_filename = tmp_path / "arguments"
+        preprocessor = tmp_path / "fake_fpp"
+        preprocessor.write_text(
+            dedent(
+                f"""\
+                #!/bin/sh
+                printf '%s\\n' "$@" > {arguments_filename}
+                while [ $# -gt 0 ] && [ "$1" != "-o" ]; do shift; done
+                [ $# -gt 1 ] || exit 1
+                printf 'module test_mod\\n  use other_mod\\nend module test_mod\\n' > "$2"
+                """
+            )
+        )
+        preprocessor.chmod(0o755)
+        monkeypatch.setenv("FPP", str(preprocessor))
+        monkeypatch.setenv("FPPFLAGS", "-P -Dcompiler")
+        monkeypatch.setenv("FPP_INPUT_FLAGS", "-Tf")
+
+        database.add_module("other_mod", Path("other_mod.f90"))
+        test_filename = tmp_path / "test.F90"
+        test_filename.write_text("#define unused\n")
+        test_unit = FortranAnalyser(
+            [], database, preprocess_macros={"macro": None},
+            preprocess_include_paths=[Path("include")]
+        )
+        test_unit.analyse(test_filename)
+
+        assert database.get_compile_prerequisites("test_mod") == ["other_mod"]
+        arguments = arguments_filename.read_text().splitlines()
+        assert arguments[:4] == ["-P", "-Dcompiler", "-Iinclude", "-Dmacro"]
+        assert arguments[4] == "-o"
+        assert Path(arguments[5]).suffix == ".f90"
+        assert not Path(arguments[5]).exists()
+        assert arguments[6:] == ["-Tf", str(test_filename)]
+
+    @pytest.mark.parametrize(
+        "statement",
+        [
+            "use other_mod",
+            "USE other_mod, only : thing",
+            "use :: other_mod",
+            "use::other_mod",
+            "use, non_intrinsic :: other_mod, only : thing",
+            "Use , Non_Intrinsic::other_mod",
+            "!$ use, non_intrinsic :: other_mod",
+        ],
+    )
+    def test_use_forms(self, database, tmp_path, statement):
+        """
+        Ensure every standard form of USE statement is recognised, while
+        modules explicitly marked intrinsic are not dependencies.
+        """
+        database.add_module("other_mod", Path("other_mod.f90"))
+        test_filename = tmp_path / "test.f90"
+        test_filename.write_text(
+            dedent(
+                f"""
+                module test_mod
+                  {statement}
+                  use, intrinsic :: not_a_dependency
+                  use , INTRINSIC::nor_this, only : thing
+                  !$ use, intrinsic :: or_this
+                  implicit none
+                end module test_mod
+                """
+            )
+        )
+        test_unit = FortranAnalyser([], database)
+        test_unit.analyse(test_filename)
+
+        assert database.get_compile_prerequisites("test_mod") == ["other_mod"]

@@ -3,6 +3,9 @@
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
 !-------------------------------------------------------------------------------
+! Some content in this file was generated or refactored with assistance from
+! - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #514.
+!
 !> @brief Calls to compiler traceback functionality to provide a backtrace
 !>
 !> A number of compilers have compiler specific functions to provide backtraces
@@ -11,8 +14,8 @@
 !> empty.
 module traceback_mod
 
-#if defined(__INTEL_COMPILER)
-  use :: ifcore, only : tracebackqq
+#if defined(__INTEL_COMPILER) || defined(__INTEL_LLVM_COMPILER)
+  use, non_intrinsic :: ifcore, only : tracebackqq
 #endif
 
 implicit none
@@ -30,7 +33,7 @@ contains
 
 #if defined(__GFORTRAN__)
     call backtrace()
-#elif defined(__INTEL_COMPILER)
+#elif defined(__INTEL_COMPILER) || defined(__INTEL_LLVM_COMPILER)
     call tracebackqq("Traceback for above", user_exit_code=-1)
 #endif
 
