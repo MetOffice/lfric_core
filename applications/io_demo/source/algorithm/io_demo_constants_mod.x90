@@ -152,11 +152,13 @@ contains
 
     implicit none
 
-    type(mesh_type), pointer, intent(in) :: mesh
-    integer(kind=i_def)                  :: mesh_id
-    character(len=str_short)             :: mesh_number
-    character(len=str_def)               :: field_name
-    type(field_type), pointer            :: dx_at_w2
+    type(mesh_type), intent(in) :: mesh
+
+    integer(kind=i_def) :: mesh_id
+
+    character(len=str_short)  :: mesh_number
+    character(len=str_def)    :: field_name
+    type(field_type), pointer :: dx_at_w2
 
     call log_event( "io_demo: getting field dx_at_w2", LOG_LEVEL_TRACE )
 

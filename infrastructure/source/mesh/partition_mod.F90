@@ -164,7 +164,8 @@ module partition_mod
       import :: global_mesh_type, panel_decomposition_type
       import :: i_def, l_def
 
-      type(global_mesh_type), intent(in), pointer :: global_mesh
+      type(global_mesh_type), intent(in) :: global_mesh
+
       class(panel_decomposition_type), intent(in) :: decomposition
 
       integer(i_def), intent(out)                :: num_panels
@@ -220,13 +221,17 @@ contains
 
   implicit none
 
-  type(global_mesh_type),           pointer, intent(in) :: global_mesh
-  class(panel_decomposition_type),           intent(in) :: decomposition
+  type(global_mesh_type), intent(in) :: global_mesh
+
+  class(panel_decomposition_type), intent(in) :: decomposition
+
   procedure(partitioner_interface), pointer, intent(in) :: partitioner
-  integer(i_def),                   intent(in) :: max_stencil_depth
-  integer(i_def),                   intent(in) :: local_rank
-  integer(i_def),                   intent(in) :: total_ranks
-  integer(i_def), optional,         intent(in) :: mapping_factor
+
+  integer(i_def), intent(in) :: max_stencil_depth
+  integer(i_def), intent(in) :: local_rank
+  integer(i_def), intent(in) :: total_ranks
+
+  integer(i_def), optional, intent(in) :: mapping_factor
 
   logical(l_def), intent(in) :: generate_inner_halos
   logical(l_def), intent(in) :: enforce_constraints
@@ -441,7 +446,8 @@ contains
                                  num_ghost )
     implicit none
 
-    type(global_mesh_type), pointer, intent(in) :: global_mesh
+    type(global_mesh_type), intent(in) :: global_mesh
+
     class(panel_decomposition_type), intent(in) :: decomposition
 
     integer(i_def),              intent(out)   :: num_panels
@@ -525,7 +531,8 @@ contains
                                       num_ghost )
     implicit none
 
-    type(global_mesh_type), pointer, intent(in) :: global_mesh
+    type(global_mesh_type), intent(in) :: global_mesh
+
     class(panel_decomposition_type), intent(in) :: decomposition
 
     integer(i_def),              intent(out)   :: num_panels
@@ -614,7 +621,8 @@ contains
 
     implicit none
 
-    type(global_mesh_type), pointer, intent(in) :: global_mesh
+    type(global_mesh_type), intent(in) :: global_mesh
+
     class(panel_decomposition_type), intent(in) :: decomposition
 
     integer(i_def),              intent(out)   :: num_panels
@@ -681,7 +689,8 @@ contains
 
     implicit none
 
-    type(global_mesh_type), pointer, intent(in) :: global_mesh            ! A global mesh object
+    type(global_mesh_type), intent(in) :: global_mesh            ! A global mesh object
+
     class(panel_decomposition_type), intent(in) :: decomposition          ! An object specifying how to decompose the panel
 
     integer(i_def),              intent(in)    :: num_panels              ! Number of panels that make up the mesh
@@ -1195,13 +1204,18 @@ contains
 
     implicit none
 
-    type(global_mesh_type),               pointer,  intent(in)    :: global_mesh
-    type(linked_list_type),                         intent(inout) :: known_cells
-    type(linked_list_item_type),target,             intent(inout) :: input_cells
-    integer(i_def),                                 intent(in)    :: number_of_cells
-    type(linked_list_item_type), optional,target,   intent(inout) :: insert_point
-    integer(i_def),         optional,               intent(in)    :: placement
-    type(linked_list_type), optional,               intent(in)    :: exclude
+    type(global_mesh_type), intent(in)    :: global_mesh
+    type(linked_list_type), intent(inout) :: known_cells
+
+    type(linked_list_item_type), target, intent(inout) :: input_cells
+
+    integer(i_def), intent(in) :: number_of_cells
+
+    type(linked_list_item_type), optional, target, intent(inout) :: insert_point
+
+    integer(i_def), optional, intent(in) :: placement
+
+    type(linked_list_type), optional, intent(in) :: exclude
 
     integer(i_def) :: i,j,k  ! loop counter
     integer(i_def) :: cell_id ! the current cell id that the stencil is being applied to

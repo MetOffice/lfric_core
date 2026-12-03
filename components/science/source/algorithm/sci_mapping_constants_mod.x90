@@ -648,15 +648,20 @@ contains
 
     implicit none
 
-    type(mesh_type), pointer, intent(in) :: coarse_mesh
-    type(mesh_type), pointer, intent(in) :: fine_mesh
-    integer(kind=i_def)                  :: intermesh_id
-    logical(kind=l_def)                  :: constant_exists
-    type(field_type),            pointer :: weights
-    type(field_type)                     :: dummy_w2_field
-    type(function_space_type),   pointer :: fine_w2_fs
-    type(function_space_type),   pointer :: coarse_w2_fs
-    integer(tik)                         :: id
+    type(mesh_type), intent(in) :: coarse_mesh
+    type(mesh_type), intent(in) :: fine_mesh
+
+    integer(kind=i_def) :: intermesh_id
+    logical(kind=l_def) :: constant_exists
+
+    type(field_type), pointer :: weights
+
+    type(field_type) :: dummy_w2_field
+
+    type(function_space_type), pointer :: fine_w2_fs
+    type(function_space_type), pointer :: coarse_w2_fs
+
+    integer(tik) :: id
 
     ! Check inventory is initialised
     if (.not. intermesh_wghts_w2_inventory%is_initialised()) then
@@ -722,16 +727,21 @@ contains
 
     type(config_type), intent(in) :: config
 
-    type(mesh_type), pointer, intent(in) :: coarse_mesh
-    type(mesh_type), pointer, intent(in) :: fine_mesh
-    integer(kind=i_def)                  :: intermesh_id
-    logical(kind=l_def)                  :: constant_exists
-    type(field_type),            pointer :: weights_rdef
-    type(function_space_type),   pointer :: fine_w3_fs
-    type(function_space_type),   pointer :: coarse_w3_fs
-    type(field_type),            pointer :: mm_w3_fine
-    type(field_type),            pointer :: mm_w3_coarse
-    integer(tik)                         :: id
+    type(mesh_type), intent(in) :: coarse_mesh
+    type(mesh_type), intent(in) :: fine_mesh
+
+    integer(kind=i_def) :: intermesh_id
+    logical(kind=l_def) :: constant_exists
+
+    type(field_type), pointer :: weights_rdef
+
+    type(function_space_type), pointer :: fine_w3_fs
+    type(function_space_type), pointer :: coarse_w3_fs
+
+    type(field_type), pointer :: mm_w3_fine
+    type(field_type), pointer :: mm_w3_coarse
+
+    integer(tik) :: id
 
     ! Check inventory is initialised
     if (.not. intermesh_wghts_rdef_w3_inventory%is_initialised()) then
@@ -798,14 +808,18 @@ contains
 
     type(config_type), intent(in) :: config
 
-    type(mesh_type), pointer, intent(in) :: coarse_mesh
-    type(mesh_type), pointer, intent(in) :: fine_mesh
-    integer(kind=i_def)                  :: intermesh_id
-    logical(kind=l_def)                  :: constant_exists
-    type(field_type),            pointer :: weights_rdef
-    type(r_tran_field_type),     pointer :: weights_rtran
-    type(function_space_type),   pointer :: fine_w3_fs
-    integer(tik)                         :: id
+    type(mesh_type), intent(in) :: coarse_mesh
+    type(mesh_type), intent(in) :: fine_mesh
+
+    integer(kind=i_def) :: intermesh_id
+    logical(kind=l_def) :: constant_exists
+
+    type(field_type), pointer :: weights_rdef
+
+    type(r_tran_field_type), pointer   :: weights_rtran
+    type(function_space_type), pointer :: fine_w3_fs
+
+    integer(tik) :: id
 
     ! Check inventory is initialised
     if (.not. intermesh_wghts_rtran_w3_inventory%is_initialised()) then

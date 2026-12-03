@@ -37,7 +37,7 @@ module init_skeleton_mod
     implicit none
 
     type(modeldb_type), target, intent(inout) :: modeldb
-    type(mesh_type),   pointer, intent(in)    :: mesh
+    type(mesh_type),            intent(in)    :: mesh
 
     ! Coordinate field
     type(field_type), intent(inout) :: chi(:)

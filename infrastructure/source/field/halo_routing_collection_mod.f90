@@ -107,7 +107,7 @@ function get_halo_routing( self,            &
 
   type(halo_routing_type), pointer :: halo_routing
 
-  type(mesh_type), intent(in), pointer :: mesh
+  type(mesh_type), intent(in) :: mesh
 
   integer(i_def), intent(in) :: element_order_h
   integer(i_def), intent(in) :: element_order_v
@@ -238,7 +238,7 @@ function get_halo_routing_from_list(self,            &
 
   class(halo_routing_collection_type), intent(inout) :: self
 
-  type(mesh_type), intent(in), pointer :: mesh
+  type(mesh_type), intent(in) :: mesh
 
   integer(i_def),  intent(in) :: element_order_h
   integer(i_def),  intent(in) :: element_order_v

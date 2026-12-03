@@ -43,8 +43,8 @@ module init_io_demo_mod
 
     implicit none
 
-    type(modeldb_type), intent(inout)       :: modeldb
-    type(mesh_type),    intent(in), pointer :: mesh
+    type(modeldb_type), intent(inout) :: modeldb
+    type(mesh_type),    intent(in)    :: mesh
 
     ! Coordinate field
     type(field_type), intent(inout) :: chi(:)
