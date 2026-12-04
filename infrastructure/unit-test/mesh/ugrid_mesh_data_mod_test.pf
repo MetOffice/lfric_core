@@ -8,7 +8,7 @@
 !>
 module ugrid_mesh_data_mod_test
 
-  use constants_mod,       only: r_def, i_def, l_def, imdi, &
+  use constants_mod,       only: r_def, i_def, l_def, imdi, rmdi, &
                                  str_def, str_longlong
   use lfric_mpi_mod,       only: global_mpi, &
                                  lfric_comm_type
@@ -75,6 +75,7 @@ contains
     integer(i_def) :: nnodes_per_edge
     integer(i_def) :: nedges_per_face
     integer(i_def) :: max_faces_per_node
+    integer(i_def) :: max_stencil_depth
 
     character(str_def) :: geometry
     character(str_def) :: topology
@@ -137,7 +138,8 @@ contains
                              void_cell,                &
                              face_next_2d,             &
                              node_on_face_2d,          &
-                             edge_on_face_2d )
+                             edge_on_face_2d,          &
+                             max_stencil_depth=max_stencil_depth )
 
     @assertEqual(mesh_name_in, mesh_name_out)
     @assertEqual(64_i_def, nnode)
@@ -151,6 +153,10 @@ contains
     @assertEqual('periodic', trim(topology))
     @assertEqual('xyz',      trim(coord_sys))
     @assertEqual(-9999, void_cell)
+    @assertEqual([rmdi, rmdi], north_pole)
+    @assertEqual([rmdi, rmdi], null_island)
+    @assertEqual(rmdi, equatorial_latitude)
+    @assertEqual(imdi, max_stencil_depth)
 
     @assertTrue(periodic_xy(1))
     @assertTrue(periodic_xy(2))
@@ -503,6 +509,7 @@ contains
     @assertEqual( 4_i_def, max_faces_per_node )
     @assertEqual( kgo_north_pole, north_pole )
     @assertEqual( kgo_null_island, null_island )
+    @assertEqual( rmdi, equatorial_latitude )
     @assertEqual( 1_i_def, ntarget_meshes )
     @assertEqual( 1_i_def, npanels )
     @assertEqual( 'spherical',    trim(geometry) )
