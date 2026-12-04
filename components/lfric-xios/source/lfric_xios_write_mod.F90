@@ -3,6 +3,8 @@
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
 !-------------------------------------------------------------------------------
+! Some of the content of this file has been produced with the assistance of
+! Met Office Github Copilot Enterprise.
 
 !>  @brief    Module for field writing routines
 !>  @details  Holds all routines for writing LFRic fields
@@ -437,7 +439,7 @@ end subroutine write_state
 !>                               create the XIOS field ID
 !>
 subroutine write_checkpoint( fields, values, clock, checkpoint_stem_name, &
-                             checkpoint_times, prefix, suffix )
+                             prefix, suffix )
 
   implicit none
 
@@ -445,7 +447,6 @@ subroutine write_checkpoint( fields, values, clock, checkpoint_stem_name, &
   type(key_value_collection_type), intent(inout) :: values
   type(model_clock_type),      intent(in)    :: clock
   character(len=*),            intent(in)    :: checkpoint_stem_name
-  real(r_second),              intent(in)    :: checkpoint_times(:)
   character(len=*), optional,  intent(in)    :: prefix
   character(len=*), optional,  intent(in)    :: suffix
 
@@ -460,115 +461,113 @@ subroutine write_checkpoint( fields, values, clock, checkpoint_stem_name, &
   character(str_def)                   :: field_prefix
   character(:), allocatable            :: split_stem_name(:)
 
-  if(checkpoint_time(clock, checkpoint_times)) then
-    ! Create the field prefix from the checkpoint stem name and current time step
-    split_stem_name = split_string( trim(checkpoint_stem_name), '/' )
-    write(field_prefix,'(A,A,I10.10,A)') &
-          trim(split_stem_name(size(split_stem_name))),"_", &
-          clock%get_step(), "_"
-    call iter%initialise(fields)
-    do
-       if ( .not.iter%has_next() ) exit
-       fld => iter%next()
-       ! Construct the XIOS field ID from the LFRic field name and optional arguments
-       xios_field_id = trim(adjustl(fld%get_name()))
-       if ( present(prefix) ) xios_field_id = trim(adjustl(prefix)) // trim(adjustl(xios_field_id))
-       if ( present(suffix) ) xios_field_id = trim(adjustl(xios_field_id)) // trim(adjustl(suffix))
-       select type(fld)
-       type is (field_real32_type)
-          if ( fld%can_checkpoint() ) then
-             write(log_scratch_space,'(2A)') &
-                  "Checkpointing ", xios_field_id
-             call log_event(log_scratch_space, LOG_LEVEL_INFO)
-             call fld%write_checkpoint( xios_field_id,      &
-                                        trim(ts_fname(checkpoint_stem_name, &
-                                        "",                                 &
-                                        xios_field_id,      &
-                                        clock%get_step(),                   &
-                                        "")) )
-          else if ( fld%can_write() ) then
-             write(log_scratch_space,'(2A)') &
-                  "Writing checkpoint for ", xios_field_id
-             call log_event(log_scratch_space, LOG_LEVEL_INFO)
-             call fld%write_field( trim(field_prefix) // trim(xios_field_id) )
-          else
-             call log_event( 'Writing not set up for '// xios_field_id, &
-                            LOG_LEVEL_INFO )
-          end if
-       type is (field_real64_type)
-          if ( fld%can_checkpoint() ) then
-             write(log_scratch_space,'(2A)') &
-                  "Checkpointing ", xios_field_id
-             call log_event(log_scratch_space, LOG_LEVEL_INFO)
-             call fld%write_checkpoint( xios_field_id,      &
-                                        trim(ts_fname(checkpoint_stem_name, &
-                                        "",                                 &
-                                        xios_field_id,      &
-                                        clock%get_step(),                   &
-                                        "")) )
-          else if ( fld%can_write() ) then
-             write(log_scratch_space,'(2A)') &
-                  "Writing checkpoint for ", xios_field_id
-             call log_event(log_scratch_space, LOG_LEVEL_INFO)
-             call fld%write_field( trim(field_prefix) // trim(xios_field_id) )
-          else
-             call log_event( 'Writing not set up for '// xios_field_id, &
-                            LOG_LEVEL_INFO )
-          end if
-       type is (integer_field_type)
-          if ( fld%can_checkpoint() ) then
-             write(log_scratch_space,'(2A)') &
-                  "Checkpointing ", xios_field_id
-             call log_event(log_scratch_space, LOG_LEVEL_INFO)
-             call fld%write_checkpoint( trim(adjustl(fld%get_name()) ),     &
-                                        trim(ts_fname(checkpoint_stem_name, &
-                                        "",                                 &
-                                        xios_field_id,      &
-                                        clock%get_step(),                   &
-                                        "")) )
-          else if ( fld%can_write() ) then
-             write(log_scratch_space,'(2A)') &
-                  "Writing checkpoint for ", xios_field_id
-             call log_event(log_scratch_space, LOG_LEVEL_INFO)
-             call fld%write_field( trim(field_prefix) // trim(xios_field_id) )
-          else
-             call log_event( 'Writing not set up for '// xios_field_id, &
-                  LOG_LEVEL_INFO )
-          end if
-       class default
-          call log_event('write_checkpoint:Invalid type of field, not supported supported',LOG_LEVEL_ERROR)
-       end select
-    end do
+  ! Create the field prefix from the checkpoint stem name and current time step
+  split_stem_name = split_string( trim(checkpoint_stem_name), '/' )
+  write(field_prefix,'(A,A,I10.10,A)') &
+        trim(split_stem_name(size(split_stem_name))),"_", &
+        clock%get_step(), "_"
+  call iter%initialise(fields)
+  do
+     if ( .not.iter%has_next() ) exit
+     fld => iter%next()
+     ! Construct the XIOS field ID from the LFRic field name and optional arguments
+     xios_field_id = trim(adjustl(fld%get_name()))
+     if ( present(prefix) ) xios_field_id = trim(adjustl(prefix)) // trim(adjustl(xios_field_id))
+     if ( present(suffix) ) xios_field_id = trim(adjustl(xios_field_id)) // trim(adjustl(suffix))
+     select type(fld)
+     type is (field_real32_type)
+        if ( fld%can_checkpoint() ) then
+           write(log_scratch_space,'(2A)') &
+                "Checkpointing ", xios_field_id
+           call log_event(log_scratch_space, LOG_LEVEL_INFO)
+           call fld%write_checkpoint( xios_field_id,      &
+                                      trim(ts_fname(checkpoint_stem_name, &
+                                      "",                                 &
+                                      xios_field_id,      &
+                                      clock%get_step(),                   &
+                                      "")) )
+        else if ( fld%can_write() ) then
+           write(log_scratch_space,'(2A)') &
+                "Writing checkpoint for ", xios_field_id
+           call log_event(log_scratch_space, LOG_LEVEL_INFO)
+           call fld%write_field( trim(field_prefix) // trim(xios_field_id) )
+        else
+           call log_event( 'Writing not set up for '// xios_field_id, &
+                          LOG_LEVEL_INFO )
+        end if
+     type is (field_real64_type)
+        if ( fld%can_checkpoint() ) then
+           write(log_scratch_space,'(2A)') &
+                "Checkpointing ", xios_field_id
+           call log_event(log_scratch_space, LOG_LEVEL_INFO)
+           call fld%write_checkpoint( xios_field_id,      &
+                                      trim(ts_fname(checkpoint_stem_name, &
+                                      "",                                 &
+                                      xios_field_id,      &
+                                      clock%get_step(),                   &
+                                      "")) )
+        else if ( fld%can_write() ) then
+           write(log_scratch_space,'(2A)') &
+                "Writing checkpoint for ", xios_field_id
+           call log_event(log_scratch_space, LOG_LEVEL_INFO)
+           call fld%write_field( trim(field_prefix) // trim(xios_field_id) )
+        else
+           call log_event( 'Writing not set up for '// xios_field_id, &
+                          LOG_LEVEL_INFO )
+        end if
+     type is (integer_field_type)
+        if ( fld%can_checkpoint() ) then
+           write(log_scratch_space,'(2A)') &
+                "Checkpointing ", xios_field_id
+           call log_event(log_scratch_space, LOG_LEVEL_INFO)
+           call fld%write_checkpoint( trim(adjustl(fld%get_name()) ),     &
+                                      trim(ts_fname(checkpoint_stem_name, &
+                                      "",                                 &
+                                      xios_field_id,      &
+                                      clock%get_step(),                   &
+                                      "")) )
+        else if ( fld%can_write() ) then
+           write(log_scratch_space,'(2A)') &
+                "Writing checkpoint for ", xios_field_id
+           call log_event(log_scratch_space, LOG_LEVEL_INFO)
+           call fld%write_field( trim(field_prefix) // trim(xios_field_id) )
+        else
+           call log_event( 'Writing not set up for '// xios_field_id, &
+                LOG_LEVEL_INFO )
+        end if
+     class default
+        call log_event('write_checkpoint:Invalid type of field, not supported supported',LOG_LEVEL_ERROR)
+     end select
+  end do
 
-    ! Loop over values collection and checkpoint as appropriate
-    call val_iter%initialise(values)
-    do
-      if (.not. val_iter%has_next()) exit
-      kv => val_iter%next()
-      select type(kv_typed => kv)
-        type is (abstract_key_value_type)
-          abstract_val => kv_typed%value
-          select type (io_value_object => abstract_val)
-            type is (io_value_type)
-              if(io_value_object%can_write_checkpoint()) then
-                call log_event( 'Writing checkpoint for ' // &
-                                trim(io_value_object%io_id), &
-                                LOG_LEVEL_INFO )
-                call io_value_object%write_checkpoint( &
-                        trim(field_prefix) // trim(io_value_object%io_id))
-              end if
-            type is (integer_io_value_type)
-              if(io_value_object%can_write_checkpoint()) then
-                call log_event( 'Writing checkpoint for ' // &
-                                trim(io_value_object%io_id), &
-                                LOG_LEVEL_INFO )
-                call io_value_object%write_checkpoint( &
-                        trim(field_prefix) // trim(io_value_object%io_id))
-              end if
-          end select
-      end select
-    end do
-  end if
+  ! Loop over values collection and checkpoint as appropriate
+  call val_iter%initialise(values)
+  do
+    if (.not. val_iter%has_next()) exit
+    kv => val_iter%next()
+    select type(kv_typed => kv)
+      type is (abstract_key_value_type)
+        abstract_val => kv_typed%value
+        select type (io_value_object => abstract_val)
+          type is (io_value_type)
+            if(io_value_object%can_write_checkpoint()) then
+              call log_event( 'Writing checkpoint for ' // &
+                              trim(io_value_object%io_id), &
+                              LOG_LEVEL_INFO )
+              call io_value_object%write_checkpoint( &
+                      trim(field_prefix) // trim(io_value_object%io_id))
+            end if
+          type is (integer_io_value_type)
+            if(io_value_object%can_write_checkpoint()) then
+              call log_event( 'Writing checkpoint for ' // &
+                              trim(io_value_object%io_id), &
+                              LOG_LEVEL_INFO )
+              call io_value_object%write_checkpoint( &
+                      trim(field_prefix) // trim(io_value_object%io_id))
+            end if
+        end select
+    end select
+  end do
 
   nullify(fld)
   nullify(abstract_val)
