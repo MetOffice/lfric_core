@@ -1957,6 +1957,8 @@ end subroutine get_dimensions
 !-------------------------------------------------------------------------------
 !> @brief   Read data from the NetCDF file.
 !> @details Reads coordinate and connectivity information from the NetCDF file.
+!>          Unset metadata outputs use missing-data indicators.
+!>          Inapplicable allocatable outputs remain unallocated.
 !>
 !> @param[in]   mesh_name               Name of the mesh topology.
 !> @param[out]  geometry                Mesh domain geometry.
@@ -2121,6 +2123,25 @@ subroutine read_mesh( self,                                              &
   character(str_def) :: lchar_px
   character(str_def) :: lchar_py
 
+  ! Intent(out) arguments that are only conditionally set below need to be
+  ! initialised to defaults (missing data indicators)
+  north_pole = rmdi
+  null_island = rmdi
+  equatorial_latitude = rmdi
+  void_cell = imdi
+  domain_extents = rmdi
+  npanels = imdi
+  rim_depth = imdi
+  constructor_inputs = cmdi
+  num_faces_global = imdi
+  max_stencil_depth = imdi
+  inner_depth = imdi
+  halo_depth = imdi
+  num_edge = imdi
+  last_edge_cell = imdi
+  num_ghost = imdi
+  last_ghost_cell = imdi
+
   lower1 = lbound(node_coordinates, 1)
   lower2 = lbound(node_coordinates, 2)
   upper1 = ubound(node_coordinates, 1)
@@ -2191,10 +2212,11 @@ subroutine read_mesh( self,                                              &
     allocate(target_mesh_names(self%nmesh_targets))
 
     ! 1.0 Find out the target mesh names
+    cmess = 'Getting attribute, "maps_to"'
     ierr = nf90_inquire_attribute(self%ncid, self%mesh_id, "maps_to")
+    call check_err(ierr, routine, cmess)
     if (ierr == nf90_noerr) then
 
-      cmess = 'Getting attribute, "maps_to"'
       ierr  = nf90_get_att( self%ncid, self%mesh_id, &
                             'maps_to', target_mesh_names_str )
       call check_err(ierr, routine, cmess)
