@@ -24,6 +24,7 @@ module ugrid_mesh_data_mod_test
 
   private
   public :: test_ugrid_mesh_data,       &
+            test_missing_global_attributes, &
             test_ugrid_local_mesh_data, &
             set_up, tear_down
   !
@@ -32,6 +33,31 @@ module ugrid_mesh_data_mod_test
   public :: MPITestMethod
 
 contains
+
+  @test( npes=[1] )
+  subroutine test_missing_global_attributes( this )
+
+    implicit none
+
+    class(MPITestMethod), intent( inout ) :: this
+
+    type(ugrid_2d_type) :: ugrid_2d
+    class(ugrid_file_type), allocatable :: file_handler
+    integer(i_def) :: npanels, rim_depth
+    character(*), parameter :: filename = 'data/mesh_planar.nc'
+
+    allocate( ncdf_quad_type :: file_handler )
+    call ugrid_2d%set_file_handler( file_handler )
+    call ugrid_2d%file_handler_open(filename)
+    call ugrid_2d%set_from_file_read('unit_test', filename)
+    call ugrid_2d%get_metadata(npanels=npanels, rim_depth=rim_depth)
+
+    @assertEqual(imdi, npanels)
+    @assertEqual(imdi, rim_depth)
+
+    call ugrid_2d%file_handler_close()
+
+  end subroutine test_missing_global_attributes
 
   subroutine set_up( this )
 
@@ -168,6 +194,7 @@ contains
     @assertEqual('planar',   trim(geometry))
     @assertEqual('periodic', trim(topology))
     @assertEqual('xyz',      trim(coord_sys))
+    @assertEqual(1_i_def, npanels)
     @assertEqual(-9999, void_cell)
     @assertEqual([rmdi, rmdi], north_pole)
     @assertEqual([rmdi, rmdi], null_island)
