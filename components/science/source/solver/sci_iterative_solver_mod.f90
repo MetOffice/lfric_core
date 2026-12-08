@@ -1904,8 +1904,8 @@ contains
     implicit none
     class(abstract_linear_operator_type), target, intent(in) :: lin_op
     class(abstract_preconditioner_type),  target, intent(in) :: prec
-    real(kind=r_def),                             intent(in) :: r_tol
-    real(kind=r_def),                             intent(in) :: a_tol
+    real(kind=r_def), dimension(:),               intent(in) :: r_tol
+    real(kind=r_def), dimension(:),               intent(in) :: a_tol
     integer(kind=i_def),                          intent(in) :: max_iter
     logical(kind=l_def),                          intent(in) :: monitor_convergence
     logical(kind=l_def),                          intent(in) :: fail_on_non_converged
@@ -1913,11 +1913,11 @@ contains
     real(kind=r_def),                             intent(in) :: lmax
     type(chebyshev_type) :: self
 
-    allocate( self%a_tol(1), self%r_tol(1) )
+    allocate( self%a_tol(size(a_tol)), self%r_tol(size(r_tol)) )
     self%lin_op                => lin_op
     self%prec                  => prec
-    self%r_tol(1)              = r_tol
-    self%a_tol(1)              = a_tol
+    self%r_tol(:)              = r_tol(:)
+    self%a_tol(:)              = a_tol(:)
     self%max_iter              = max_iter
     self%monitor_convergence   = monitor_convergence
     self%fail_on_non_converged = fail_on_non_converged
@@ -2013,8 +2013,8 @@ contains
                '("chebyshev[",I4,",",I2,"], residual       = ",E16.8, ", initial = ",E16.8)') &
                  iter, n, final_norm(n)/init_norm(n), init_norm(n)
           call log_event(log_scratch_space,LOG_LEVEL_INFO)
-          if (   final_norm(n)/init_norm(n) < self%r_tol &
-            .or. final_norm(n) < self%a_tol ) then
+          if (   final_norm(n)/init_norm(n) < self%r_tol(n) &
+            .or. final_norm(n) < self%a_tol(n) ) then
             ! This field is converged
             converged(n) = .true.
           else
