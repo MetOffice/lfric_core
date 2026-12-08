@@ -30,6 +30,22 @@ from re import compile as re_compile, escape as re_escape
 from typing import Dict, List, Mapping, Sequence
 from testframework import TestFailed
 
+# Warning printed by every rank when linked against multiple cray-libsci
+# libraries. Ranks other than 0 can emit it part-way through rank 0 writing
+# a field line, so the trailing newline must be removed with it or the
+# interrupted line is split in two.
+_CRAY_WARNING_PATTERN = re_compile(r'\[CRAYBLAS_WARNING\][^\n]*\n?')
+
+
+def strip_cray_warnings(text: str) -> str:
+    """Remove Cray libsci warnings, including their newlines, from output.
+    Args:
+        text: Output from the test executable
+    Returns:
+        Output with any warning lines removed and interrupted lines rejoined
+    """
+    return _CRAY_WARNING_PATTERN.sub('', text)
+
 
 def _to_float_list(values: Sequence[float], context: str) -> List[float]:
     """Validate that values is a list/tuple of real numbers and copy it.
