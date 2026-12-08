@@ -14,7 +14,8 @@ field values for each MPI rank and compares against expected values.
 """
 from sys import argv as sys_argv
 from testframework import MpiTest, TestEngine, TestFailed
-from field_output_utils import uniform_field_data, extract_field_and_compare
+from field_output_utils import (uniform_field_data, extract_field_and_compare,
+                                strip_cray_warnings)
 
 
 class Field_CacheTest(MpiTest):
@@ -47,11 +48,8 @@ class Field_CacheTest(MpiTest):
                              stdout=out,
                              stderr=err)
 
-        # Ignore cray warning
-        out = out.replace(
-            "[CRAYBLAS_WARNING] Application linked against multiple cray-libsci libraries",
-            ""
-        )
+        # Ignore cray warnings, which other ranks may interleave mid-line
+        out = strip_cray_warnings(out)
 
         # Setup expected field values for comparison
         before_cache_expected = uniform_field_data(6, [1.1] * 27)
