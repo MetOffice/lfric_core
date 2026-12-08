@@ -94,15 +94,15 @@
         {% endif %}
         {% do tasks_to_run.update({housekeeping_task: {} }) %}
         {% do graph_sections.append([
-            platform|upper~":succeed-all?",
+            platform|upper~":succeed-all",
             housekeeping_task]) %}
         {% do graph_sections.append([
-            "BUILD_"~platform|upper~":succeed-all?",
+            "BUILD_"~platform|upper~":succeed-all",
             housekeeping_task]) %}
         {% if platform == site_vars["scripts_platform"] %}
             {% if running_scripts.bool %}
                 {% do graph_sections.append([
-                    "SCRIPTS"~":succeed-all?",
+                    "SCRIPTS"~":succeed-all",
                     housekeeping_task]) %}
             {% endif %}
         {% endif %}
