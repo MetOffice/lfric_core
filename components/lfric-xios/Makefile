@@ -79,10 +79,10 @@ document-api: api-documentation
 #
 unit-tests/%: export BIN_DIR ?= $(PROJECT_DIR)/test
 unit-tests/%: export CXX_LINK = TRUE
-unit-tests/%: export FFLAGS += -DUNIT_TEST
 unit-tests/%: export IMPORT_PARTS = $(CORE_ROOT_DIR)/infrastructure \
                                     $(CORE_ROOT_DIR)/components/science
 unit-tests/%: export META_FILE_DIR = rose-meta/lfric-xios/HEAD
+unit-tests/%: export PRE_PROCESS_MACROS += UNIT_TEST
 unit-tests/%: export PROGRAMS = lfric_xios_unit_tests
 unit-tests/%: export PROJECT = lfric_xios
 unit-tests/%: export SOURCE_DIR = source
@@ -106,25 +106,6 @@ integration-tests/%: export SOURCE_DIR    = source
 integration-tests/%: export TEST_DIR      = integration-test
 integration-tests/%: export WORKING_DIR  := $(WORKING_DIR)/integration-tests
 integration-tests: integration-tests/run
-
-##############################################################################
-# Test suite rules
-#
-.PHONY: launch-suite-gscan
-launch-suite-gscan: gscan_processes := $(shell ps --no-headers -o command -C cylc-gscan)
-launch-suite-gscan: ALWAYS
-	$(Q)-if [[ "$(gscan_processes)" != *"--name=$(SUITE_GROUP_NAME)"* ]]; then \
-          cylc gscan  $(DOUBLE_VERBOSE_ARG) --name=$(SUITE_GROUP_NAME) &           \
-          usleep 1                                                                ;\
-        fi
-
-.PHONY: test-suite
-test-suite: SUITE_BASE_NAME = $(notdir $(realpath $(shell pwd)/$(CORE_ROOT_DIR)))-$(PROJECT_NAME)
-test-suite: SUITE_CONFIG = rose-stem
-test-suite: launch-suite-gscan launch-test-suite
-	$(Q)echo > /dev/null
-
-print-%  : ; @echo $* = $($*)
 
 ##############################################################################
 # Clean

@@ -7,22 +7,22 @@
 !>
 module sci_calc_detj_at_w3_kernel_mod
 
+  use, intrinsic :: iso_fortran_env, only: real32, real64
+
   use argument_mod,      only : arg_type, func_type,         &
-                                GH_FIELD, GH_REAL, GH_WRITE, &
-                                GH_READ, ANY_SPACE_1,        &
+                                GH_FIELD, GH_SCALAR,         &
+                                GH_REAL, GH_INTEGER,         &
+                                GH_WRITE, GH_READ,           &
+                                ANY_SPACE_1,                 &
                                 GH_DIFF_BASIS, GH_BASIS,     &
                                 ANY_DISCONTINUOUS_SPACE_3,   &
                                 OWNED_AND_HALO_CELL_COLUMN,  &
                                 GH_EVALUATOR,                &
                                 GH_SCALAR, GH_INTEGER
 
-  use constants_mod,     only : r_def, r_single, r_double, i_def
+  use constants_mod,     only : r_def, i_def
   use fs_continuity_mod, only : W3
   use kernel_mod,        only : kernel_type
-
-  use base_mesh_config_mod,      only: geometry, topology
-  use finite_element_config_mod, only: coord_system
-  use planet_config_mod,         only: scaled_radius
 
   implicit none
 
@@ -36,10 +36,14 @@ module sci_calc_detj_at_w3_kernel_mod
   !>
   type, public, extends(kernel_type) :: calc_detj_at_w3_kernel_type
     private
-    type(arg_type) :: meta_args(3) = (/                                        &
-         arg_type(GH_FIELD,   GH_REAL,    GH_WRITE,  W3),                      &
-         arg_type(GH_FIELD*3, GH_REAL,    GH_READ, ANY_SPACE_1),               &
-         arg_type(GH_FIELD,   GH_REAL,    GH_READ, ANY_DISCONTINUOUS_SPACE_3)  &
+    type(arg_type) :: meta_args(7) = (/                                        &
+         arg_type(GH_FIELD,   GH_REAL,    GH_WRITE,  W3),                      & ! detj_w3
+         arg_type(GH_FIELD*3, GH_REAL,    GH_READ, ANY_SPACE_1),               & ! chi1, chi2, chi3
+         arg_type(GH_FIELD,   GH_REAL,    GH_READ, ANY_DISCONTINUOUS_SPACE_3), & ! panel_id
+         arg_type(GH_SCALAR,  GH_INTEGER, GH_READ),                            & ! geometry
+         arg_type(GH_SCALAR,  GH_INTEGER, GH_READ),                            & ! topology
+         arg_type(GH_SCALAR,  GH_INTEGER, GH_READ),                            & ! coord_system
+         arg_type(GH_SCALAR,  GH_REAL,    GH_READ)                             & ! scaled_radius
          /)
     type(func_type) :: meta_funcs(1) = (/                                      &
          func_type(ANY_SPACE_1, GH_BASIS, GH_DIFF_BASIS)                       &
@@ -56,8 +60,8 @@ module sci_calc_detj_at_w3_kernel_mod
   ! Generic interface for real32 and real64 types
   interface calc_detj_at_w3_code
     module procedure  &
-      calc_detj_at_w3_code_r_single, &
-      calc_detj_at_w3_code_r_double
+      calc_detj_at_w3_code_real32, &
+      calc_detj_at_w3_code_real64
   end interface
 
 contains
@@ -68,6 +72,10 @@ contains
 !> @param[in]  chi2           2nd coordinate field in Wchi
 !> @param[in]  chi3           3rd coordinate field in Wchi
 !> @param[in]  panel_id       Field giving the ID for mesh panels.
+!! @param[in]  geometry       Mesh geometry enumeration
+!! @param[in]  topology       Mesh topology enumeration
+!! @param[in]  coord_system   Finite-element coordinate system enumeration
+!! @param[in]  scaled_radius  Scaled planet radius
 !> @param[in]  ndf_w3         The number of degrees of freedom per cell for the output field
 !> @param[in]  undf_w3        The number of unique degrees of freedom for the output field
 !> @param[in]  map_w3         Integer array holding the dofmap for the cell at the base of the column for the output field
@@ -81,12 +89,13 @@ contains
 !> @param[in]  undf_pid       Number of unique degrees of freedom for panel_id
 !> @param[in]  map_pid        Dofmap for the cell at the base of the column for panel_id
 
-! R_SINGLE PRECISION
+! REAL32 PRECISION
 ! ==================
-subroutine calc_detj_at_w3_code_r_single( nlayers,                             &
+subroutine calc_detj_at_w3_code_real32(   nlayers,                             &
                                           detj_w3,                             &
-                                          chi1, chi2, chi3,                    &
-                                          panel_id,                            &
+                                          chi1, chi2, chi3, panel_id,          &
+                                          geometry, topology,                  &
+                                          coord_system, scaled_radius,         &
                                           ndf_w3, undf_w3, map_w3,             &
                                           ndf_chi, undf_chi, map_chi,          &
                                           basis_chi, diff_basis_chi,           &
@@ -105,7 +114,7 @@ subroutine calc_detj_at_w3_code_r_single( nlayers,                             &
   integer(kind=i_def),                            intent(in)    :: undf_chi
   integer(kind=i_def),                            intent(in)    :: ndf_pid
   integer(kind=i_def),                            intent(in)    :: undf_pid
-  real(kind=r_single), dimension(undf_w3),        intent(inout) :: detj_w3
+  real(kind=real32),   dimension(undf_w3),        intent(inout) :: detj_w3
   real(kind=r_def), dimension(undf_chi),          intent(in)    :: chi1, chi2, chi3
   real(kind=r_def), dimension(undf_pid),          intent(in)    :: panel_id
   integer(kind=i_def), dimension(ndf_w3),         intent(in)    :: map_w3
@@ -113,6 +122,11 @@ subroutine calc_detj_at_w3_code_r_single( nlayers,                             &
   integer(kind=i_def), dimension(ndf_pid),        intent(in)    :: map_pid
   real(kind=r_def), dimension(3,ndf_chi,ndf_w3),  intent(in)    :: diff_basis_chi
   real(kind=r_def), dimension(1,ndf_chi,ndf_w3),  intent(in)    :: basis_chi
+
+  integer(kind=i_def), intent(in) :: geometry
+  integer(kind=i_def), intent(in) :: topology
+  integer(kind=i_def), intent(in) :: coord_system
+  real(kind=r_def),    intent(in) :: scaled_radius
 
   ! Internal variables
   integer(kind=i_def)                  :: df, k
@@ -138,19 +152,20 @@ subroutine calc_detj_at_w3_code_r_single( nlayers,                             &
                                          ipanel, basis_chi(:,:,df),       &
                                          diff_basis_chi(:,:,df),          &
                                          jacobian, detj)
-      detj_w3(map_w3(df)+k) = real(detj, r_single)
+      detj_w3(map_w3(df)+k) = real(detj, real32)
     end do
 
   end do
 
-end subroutine calc_detj_at_w3_code_r_single
+end subroutine calc_detj_at_w3_code_real32
 
-! R_DOUBLE PRECISION
+! REAL64 PRECISION
 ! ==================
-subroutine calc_detj_at_w3_code_r_double( nlayers,                             &
+subroutine calc_detj_at_w3_code_real64(   nlayers,                             &
                                           detj_w3,                             &
-                                          chi1, chi2, chi3,                    &
-                                          panel_id,                            &
+                                          chi1, chi2, chi3, panel_id,          &
+                                          geometry, topology,                  &
+                                          coord_system, scaled_radius,         &
                                           ndf_w3, undf_w3, map_w3,             &
                                           ndf_chi, undf_chi, map_chi,          &
                                           basis_chi, diff_basis_chi,           &
@@ -169,7 +184,7 @@ subroutine calc_detj_at_w3_code_r_double( nlayers,                             &
   integer(kind=i_def),                            intent(in)    :: undf_chi
   integer(kind=i_def),                            intent(in)    :: ndf_pid
   integer(kind=i_def),                            intent(in)    :: undf_pid
-  real(kind=r_double), dimension(undf_w3),        intent(inout) :: detj_w3
+  real(kind=real64),   dimension(undf_w3),        intent(inout) :: detj_w3
   real(kind=r_def), dimension(undf_chi),          intent(in)    :: chi1, chi2, chi3
   real(kind=r_def), dimension(undf_pid),          intent(in)    :: panel_id
   integer(kind=i_def), dimension(ndf_w3),         intent(in)    :: map_w3
@@ -177,6 +192,11 @@ subroutine calc_detj_at_w3_code_r_double( nlayers,                             &
   integer(kind=i_def), dimension(ndf_pid),        intent(in)    :: map_pid
   real(kind=r_def), dimension(3,ndf_chi,ndf_w3),  intent(in)    :: diff_basis_chi
   real(kind=r_def), dimension(1,ndf_chi,ndf_w3),  intent(in)    :: basis_chi
+
+  integer(kind=i_def), intent(in) :: geometry
+  integer(kind=i_def), intent(in) :: topology
+  integer(kind=i_def), intent(in) :: coord_system
+  real(kind=r_def),    intent(in) :: scaled_radius
 
   ! Internal variables
   integer(kind=i_def)                  :: df, k
@@ -202,11 +222,11 @@ subroutine calc_detj_at_w3_code_r_double( nlayers,                             &
                                          ipanel, basis_chi(:,:,df),       &
                                          diff_basis_chi(:,:,df),          &
                                          jacobian, detj)
-      detj_w3(map_w3(df)+k) = real(detj, r_double)
+      detj_w3(map_w3(df)+k) = real(detj, real64)
     end do
 
   end do
 
-end subroutine calc_detj_at_w3_code_r_double
+end subroutine calc_detj_at_w3_code_real64
 
 end module sci_calc_detj_at_w3_kernel_mod
