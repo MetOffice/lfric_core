@@ -88,7 +88,8 @@ handled by the stopwatch anyway.
 Output
 ~~~~~~
 
-The stopwatch output always uses the following format:
+The stopwatch outputs time when ``stop`` is called, using the :ref:`logger<logging>`. It 
+outputs messages at ``log_level_info``. The log message has the following format:
 
 .. code-block:: text
 

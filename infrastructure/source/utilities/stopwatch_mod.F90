@@ -64,7 +64,7 @@ contains
 
 !=============================================================================!
 !> @brief Calculates the total time taken between stopwatch start and finish
-!> @result  time_taken   The time measured by the stopwatch instance
+!> @result  time_taken   The time measured by the stopwatch instance (seconds)
   function elapsed(this) result(time_taken)
 
     class(stopwatch_type), intent(inout) :: this
@@ -125,8 +125,8 @@ contains
   end subroutine resume
 
 !=============================================================================!
-!> @brief Instruct the stopwatch instance to stop timing and return the total
-!>        time measured.
+!> @brief Instruct the stopwatch instance to stop timing and log the total
+!>        time measured in the model output.
   subroutine stop(this)
 
     class(stopwatch_type), intent(inout) :: this

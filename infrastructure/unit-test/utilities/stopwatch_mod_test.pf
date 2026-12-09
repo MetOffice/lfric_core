@@ -27,8 +27,6 @@ module stopwatch_mod_test
   !
   public MPITestMethod
 
-  integer(i_def), parameter :: log_unit   = 11
-
 contains
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   @Test( npes=[1] )
@@ -54,19 +52,16 @@ contains
     ! this since there is no other work happening in this timed region.
     call c_sleep(2)
 
-    ! Pause for 2 seconds, not timing during this
+    ! Pause for 1 second, not timing during this
     call stopwatch%pause()
     call c_sleep(1)
     call stopwatch%resume()
 
     ! Call stop
-    ! Have been timing for ~4s but paused for 2. Elapsed time should be ~2s
+    ! Have been timing for ~3s but paused for 1s. Elapsed time should be ~2s
     call stopwatch%stop()
 
     call finalise_logging()
-
-    open( log_unit, file=name, action='read', iostat=condition )
-    close( log_unit, status='delete' )
 
     @assertTrue(stopwatch%elapsed() .lt. 2.01)
 
@@ -95,18 +90,16 @@ contains
     ! before pausing, sleep for 2 seconds.
     call c_sleep(2)
 
-    ! Pause for 2 seconds, not timing during this
+    ! Pause for 1 second, not timing during this
     call stopwatch%pause()
     call c_sleep(1)
 
-    ! Have been timing for ~4s but paused for 2. Elapsed time should be ~2s
+    ! Have been timing for ~3s but paused for 1s. Elapsed time should be ~2s
     ! Call stop before calling resume
     call stopwatch%stop()
 
     call finalise_logging()
 
-    open( log_unit, file=name, action='read', iostat=condition )
-    close( log_unit, status='delete' )
 
     @assertTrue(stopwatch%elapsed() .lt. 2.01)
 
