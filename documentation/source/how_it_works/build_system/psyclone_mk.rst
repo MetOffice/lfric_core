@@ -60,8 +60,8 @@ requirements yet, initially there is:
 * cpu
 
 With scope to expand this like so:
-(Please use underscore rather than a dash in the names, this
-causes issues with FAB):
+(Please use underscore rather than a dash in the folder names, this
+causes issues with python imports otherwise):
 
 * minimum
 * cpu
