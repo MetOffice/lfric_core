@@ -1921,6 +1921,11 @@ contains
     id_owned = 1
     id_halo = -1
 
+    ! Initialise as a mesh with no cells. It will be set later
+    ! on if required.
+    last_dof_owned = 0
+    last_dof_annexed = 0
+
     ! loop over 3 entities (cells) starting with core + inner halos + edge
     ! + first depth halo then proceding with further halo depths as required
     start = 1
