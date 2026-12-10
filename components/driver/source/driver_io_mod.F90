@@ -10,7 +10,7 @@
 !>
 module driver_io_mod
 
-  use constants_mod,           only: str_def, i_def, l_def
+  use constants_mod,           only: str_def, i_def, l_def, r_def
   use driver_modeldb_mod,      only: modeldb_type
   use driver_model_data_mod,   only: model_data_type
   use empty_io_context_mod,    only: empty_io_context_type
@@ -20,10 +20,10 @@ module driver_io_mod
   use field_mod,               only: field_type
   use inventory_by_mesh_mod,   only: inventory_by_mesh_type
   use io_context_collection_mod, only: io_context_collection_type
-  use io_context_mod,          only: io_context_type, callback_clock_arg
+  use io_context_mod,          only: io_context_type
   use log_mod,                 only: log_event, log_level_error, &
                                      log_level_trace, log_level_info, &
-                                     log_scratch_space
+                                     log_scratch_space, log_level_debug
 #ifdef USE_XIOS
   use lfric_xios_context_mod,  only: lfric_xios_context_type
 #endif
@@ -47,6 +47,19 @@ module driver_io_mod
     end subroutine filelist_populator
   end interface
 
+  abstract interface
+    !> @brief Callback interface for bespoke IO configuration
+    !> @param[in] config    configuration to be passed in at call site
+    !> @param[in] clock     Clock to be passed in at call site
+    subroutine io_configuration_callback(config,clock)
+      use config_mod, only: config_type
+      use clock_mod, only : clock_type
+      implicit none
+      type(config_type), intent(in) :: config
+      class(clock_type), intent(in) :: clock
+    end subroutine io_configuration_callback
+  end interface
+
 contains
 
   !> @brief  Initialises the model I/O
@@ -56,6 +69,8 @@ contains
   !> @param[inout] modeldb               Model state
   !> @param[in] chi_inventory            Contains the model's coordinate fields
   !> @param[in] panel_id_inventory       Contains the model's panel ID fields
+  !> @param[in] geometry                 Mesh geometry enumeration value
+  !> @param[in] topology                 Mesh topology enumeration value
   !> @param[in] populate_filelist        Optional procedure for creating a list of
   !!                                     file descriptions used by the model I/O
 
@@ -68,23 +83,29 @@ contains
                       modeldb,            &
                       chi_inventory,      &
                       panel_id_inventory, &
+                      geometry, topology, &
                       populate_filelist,  &
                       alt_mesh_names,     &
                       before_close )
 
+
     implicit none
 
-    character(*),                     intent(in)    :: context_name
-    character(*),                     intent(in)    :: mesh_name
-    class(modeldb_type),              intent(inout) :: modeldb
-    type(inventory_by_mesh_type),     intent(in)    :: chi_inventory
-    type(inventory_by_mesh_type),     intent(in)    :: panel_id_inventory
+    character(*),                 intent(in)    :: context_name
+    character(*),                 intent(in)    :: mesh_name
+    class(modeldb_type),          intent(inout) :: modeldb
+    type(inventory_by_mesh_type), intent(in)    :: chi_inventory
+    type(inventory_by_mesh_type), intent(in)    :: panel_id_inventory
+    integer(i_def),               intent(in)    :: geometry
+    integer(i_def),               intent(in)    :: topology
+
     procedure(filelist_populator), &
                    pointer, optional, intent(in)    :: populate_filelist
     character(len=str_def), optional, intent(in)    :: alt_mesh_names(:)
-    procedure(callback_clock_arg), optional         :: before_close
+    procedure(io_configuration_callback), &
+                            optional                :: before_close
 
-    procedure(callback_clock_arg), pointer :: before_close_ptr
+    type(lfric_xios_context_type), pointer :: context
 
     logical(l_def) :: use_xios_io
 
@@ -93,20 +114,28 @@ contains
     ! Allocate IO context type based on model configuration
     if ( use_xios_io ) then
 #ifdef USE_XIOS
-      if (present(before_close)) then
-        before_close_ptr => before_close
-      else
-        before_close_ptr => null()
-      end if
-
       call init_xios_io_context( context_name,       &
                                  mesh_name,          &
                                  modeldb,            &
                                  chi_inventory,      &
                                  panel_id_inventory, &
-                                 before_close_ptr,   &
+                                 geometry, topology, &
                                  populate_filelist,  &
                                  alt_mesh_names )
+
+      call modeldb%io_contexts%get_io_context(context_name, context)
+      call context%set_current()
+      if (present(before_close)) then
+        call before_close(modeldb%config, modeldb%clock)
+      end if
+
+      call log_event('XIOS context setup complete', log_level_debug)
+
+      call context%close_context_definition()
+
+      call log_event('XIOS context definition closed', log_level_debug)
+
+
 #else
       call log_event( "Cannot use XIOS I/O: model has not been built with " // &
                       "XIOS enabled", log_level_error )
@@ -154,7 +183,8 @@ contains
   !> @param[in] modeldb             Model state
   !> @param[in] chi_inventory       Contains the model's coordinate fields
   !> @param[in] panel_id_inventory  Contains the model's panel ID fields
-  !> @param[in] before_close        Routine to be called before context closes
+  !> @param[in] geometry            Mesh geometry enumeration value
+  !> @param[in] topology            Mesh topology enumeration value
   !> @param[in] populate_filelist   Optional procedure for creating a list of
   !!                                file descriptions used by the model I/O
   !> @param[in] alt_mesh_names      Optional array of names for other meshes
@@ -164,18 +194,20 @@ contains
                                    modeldb,            &
                                    chi_inventory,      &
                                    panel_id_inventory, &
-                                   before_close,       &
+                                   geometry, topology, &
                                    populate_filelist,  &
                                    alt_mesh_names )
 
     implicit none
 
-    character(*),                        intent(in)    :: context_name
-    character(*),                        intent(in)    :: mesh_name
-    class(modeldb_type),                 intent(inout) :: modeldb
-    type(inventory_by_mesh_type),        intent(in)    :: chi_inventory
-    type(inventory_by_mesh_type),        intent(in)    :: panel_id_inventory
-    procedure(callback_clock_arg), pointer, intent(in) :: before_close
+    character(*),                 intent(in)    :: context_name
+    character(*),                 intent(in)    :: mesh_name
+    class(modeldb_type),          intent(inout) :: modeldb
+    type(inventory_by_mesh_type), intent(in)    :: chi_inventory
+    type(inventory_by_mesh_type), intent(in)    :: panel_id_inventory
+    integer(i_def),               intent(in)    :: geometry
+    integer(i_def),               intent(in)    :: topology
+
     procedure(filelist_populator), &
                    pointer, optional,    intent(in)    :: populate_filelist
     character(len=str_def), optional,    intent(in)    :: alt_mesh_names(:)
@@ -197,6 +229,9 @@ contains
 
     integer(i_def) :: num_meshes, i, j
 
+    integer(i_def) :: coord_system
+    real(r_def)    :: scaled_radius
+
     mesh             => null()
     chi              => null()
     panel_id         => null()
@@ -206,6 +241,9 @@ contains
     mesh => mesh_collection%get_mesh(mesh_name)
 
     !==============================================================
+
+    coord_system  = modeldb%config%finite_element%coord_system()
+    scaled_radius = modeldb%config%planet%scaled_radius()
 
     call tmp_io_context%initialise(context_name)
     call modeldb%io_contexts%add_context(tmp_io_context)
@@ -251,21 +289,21 @@ contains
         call alt_panel_id_ptr%copy_field_serial(alt_panel_ids(i))
       end do
 
-      call io_context%initialise_xios_context( modeldb%mpi%get_comm(), &
+      call io_context%initialise_xios_context( modeldb%config,         &
+                                               modeldb%mpi%get_comm(), &
                                                chi, panel_id,          &
                                                modeldb%clock,          &
                                                modeldb%calendar,       &
-                                               before_close,           &
                                                alt_coords,             &
                                                alt_panel_ids )
       deallocate(alt_coords)
       deallocate(alt_panel_ids)
     else
-      call io_context%initialise_xios_context( modeldb%mpi%get_comm(), &
+      call io_context%initialise_xios_context( modeldb%config,         &
+                                               modeldb%mpi%get_comm(), &
                                                chi, panel_id,          &
                                                modeldb%clock,          &
-                                               modeldb%calendar,       &
-                                               before_close )
+                                               modeldb%calendar )
     end if
 
     ! Attach context advancement to the model's clock

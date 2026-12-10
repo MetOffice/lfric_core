@@ -14,6 +14,10 @@ import re
 
 from testframework import LFRicLoggingTest, MpiTest, TestEngine, TestFailed
 
+# Other ranks can emit this warning part-way through a line of output, so its
+# newline must be removed with it.
+_CRAY_WARNING_PATTERN = re.compile(r"\[CRAYBLAS_WARNING\][^\n]*\n?")
+
 
 ###############################################################################
 class LogModErrorSerialTest(MpiTest):  # pylint: disable=too-few-public-methods
@@ -41,7 +45,10 @@ class LogModErrorSerialTest(MpiTest):  # pylint: disable=too-few-public-methods
         elif returncode > 128:
             raise TestFailed("Execution fault such as segmentation fault")
 
-        if out != "":
+        # Ignore cray warning, including its newline
+        out = _CRAY_WARNING_PATTERN.sub("", out)
+
+        if out.strip() != "":
             message = (
                 "Expected no output on standard out:\n"
                 + f"Standard out: {out}"
@@ -112,6 +119,9 @@ class LogModErrorParallelTest(LFRicLoggingTest):
         if returncode == 0:
             message = "Logging an error did not cause termination to end"
             raise TestFailed(message)
+
+        # Ignore cray warning, including its newline
+        out = _CRAY_WARNING_PATTERN.sub("", out)
 
         if out != "":
             message = (

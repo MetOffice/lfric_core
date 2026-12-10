@@ -3,6 +3,9 @@
 # For further details please refer to the file LICENCE which you
 # should have received as part of this distribution.
 ##############################################################################
+# Some content in this file was generated or refactored with assistance from
+# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #514.
+#
 # Various things specific to the GNU Fortran compiler.
 ##############################################################################
 #
@@ -12,6 +15,14 @@
 GFORTRAN_VERSION := $(shell $(FC) -dumpversion 2>&1 \
                     | awk -F . '{ printf "%02i%02i%02i", $$1, $$2, $$3 }')
 $(info ** Chosen GNU Fortran compiler version $(GFORTRAN_VERSION))
+
+# Compiler version encoded as major*1000000 + minor*1000 + patch, as used by
+# UM-derived source. These macros are always defined, whichever preprocessor
+# is used, since no compiler defines them itself.
+#
+FORTRAN_VERSION_CODE := $(shell $(FC) -dumpfullversion -dumpversion 2>&1 \
+     | awk -F . '{ printf "%d", $$1*1000000 + $$2*1000 + $$3 }')
+FPP_VERSION_MACROS = -DGNU_FORTRAN=$(FORTRAN_VERSION_CODE)
 
 ifeq ($(shell test $(GFORTRAN_VERSION) -lt 040900; echo $$?), 0)
   $(error GFortran is too old to build dynamo. Must be at least 4.9.0)
@@ -55,4 +66,9 @@ ifeq ($(shell test $(GFORTRAN_VERSION) -ge 100000; echo $$?), 0)
 	FFLAGS_COMPILER += -fallow-argument-mismatch
 endif
 
-FPPFLAGS = -P
+# Because Fortran source is preprocessed on import, it may be done by a
+# generic preprocessor such as cpp rather than the compiler. In that case the
+# compiler identification macros in FPP_COMPILER_MACROS are added to FPPFLAGS
+# as though the compiler had done so (see fortran.mk).
+#
+FPP_COMPILER_MACROS = -D__GFORTRAN__

@@ -65,154 +65,50 @@ contains
 
   end subroutine invoke_rtran_halo_exchange
 
-    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-    ! Psyclone does not currently have native support for builtins with mixed
-    ! precision, this will be addressed in https://github.com/stfc/PSyclone/issues/1786
-    ! Perform innerproduct of a r_solver precision field in r_double precision
-    subroutine invoke_rdouble_X_innerproduct_X(field_norm, field)
+  !-----------------------------------------------------------------------------
+  !> @brief Sets the values of a field up to some depth
+  !> @details This routine allows the values of an integer field to be set into
+  !!          the halos up to some specified depth.
+  !!          Specifying a halo depth to loop over for a built-in is currently
+  !!          only possible through an optimisation script, which may not be a
+  !!          reasonable solution (at the time of the inclusion of this code,
+  !!          the computation of the face selectors uses this routine but
+  !!          cannot use it with an optimisation script). PSyclone issue #3423
+  !!          captures this requirement.
+  !> @param[in,out] field  The field to set the values of
+  !> @param[in]     value  The value to set the field to
+  !> @param[in]     depth  Halo depth for setting the field
+  subroutine invoke_deep_int_setval_c(field, value, depth)
 
-      use scalar_mod,         only: scalar_type
-      use omp_lib,            only: omp_get_thread_num
-      use omp_lib,            only: omp_get_max_threads
-      use mesh_mod,           only: mesh_type
+    implicit none
 
-      implicit none
+    type(integer_field_type), intent(inout) :: field
+    integer(kind=i_def),      intent(in)    :: value
+    integer(kind=i_def),      intent(in)    :: depth
+    integer(kind=i_def) :: df
+    integer(kind=i_def), pointer, dimension(:) :: field_data
+    type(integer_field_proxy_type) :: field_proxy
+    integer(kind=i_def) :: loop_start
+    integer(kind=i_def) :: loop_stop
 
-      real(kind=r_def), intent(out) :: field_norm
-      type(r_solver_field_type), intent(in) :: field
+    ! Initialise field and/or operator proxies
+    field_proxy = field%get_proxy()
+    field_data => field_proxy%data
 
-      type(scalar_type)                           :: global_sum
-      integer(kind=i_def)                         :: df
-      real(kind=r_double), allocatable, dimension(:) :: l_field_norm
-      integer(kind=i_def)                         :: th_idx
-      integer(kind=i_def)                         :: loop0_start, loop0_stop
-      integer(kind=i_def)                         :: nthreads
-      type(r_solver_field_proxy_type)             :: field_proxy
-      integer(kind=i_def)                         :: max_halo_depth_mesh
-      type(mesh_type), pointer                    :: mesh => null()
-      !
-      ! Determine the number of OpenMP threads
-      !
-      nthreads = omp_get_max_threads()
-      !
-      ! Initialise field and/or operator proxies
-      !
-      field_proxy = field%get_proxy()
-      !
-      ! Create a mesh object
-      !
-      mesh => field_proxy%vspace%get_mesh()
-      max_halo_depth_mesh = mesh%get_halo_depth()
-      !
-      ! Set-up all of the loop bounds
-      !
-      loop0_start = 1
-      loop0_stop = field_proxy%vspace%get_last_dof_owned()
-      !
-      ! Call kernels and communication routines
-      !
-      !
-      ! Zero summation variables
-      !
-      field_norm = 0.0_r_def
-      ALLOCATE (l_field_norm(nthreads))
-      l_field_norm = 0.0_r_double
-      !
-      !$omp parallel default(shared), private(df,th_idx)
-      th_idx = omp_get_thread_num()+1
-      !$omp do schedule(static)
-      DO df=loop0_start,loop0_stop
-        l_field_norm(th_idx) = l_field_norm(th_idx) + real(field_proxy%data(df),r_double)**2
-      END DO
-      !$omp end do
-      !$omp end parallel
-      !
-      ! sum the partial results sequentially
-      !
-      DO th_idx=1,nthreads
-        field_norm = field_norm+real(l_field_norm(th_idx),r_def)
-      END DO
-      DEALLOCATE (l_field_norm)
-      global_sum%value = field_norm
-      field_norm = global_sum%get_sum()
-      !
-    end subroutine invoke_rdouble_X_innerproduct_X
+    ! Set-up all of the loop bounds
+    loop_start = 1
+    loop_stop = field_proxy%vspace%get_last_dof_halo(depth)
 
+    ! Call kernels and communication routines
+    do df = loop_start, loop_stop, 1
+      field_data(df) = value
+    end do
 
-    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-    ! Psyclone does not currently have native support for builtins with mixed
-    ! precision, this will be addressed in https://github.com/stfc/PSyclone/issues/1786
-    ! Perform innerproduct of a r_solver precision field in r_def precision
-    subroutine invoke_rdouble_X_innerproduct_Y(field_norm, field1, field2)
+    ! Set halos dirty/clean for fields modified in the above loop(s)
+    call field_proxy%set_dirty()
+    call field_proxy%set_clean(depth)
 
-      use scalar_mod,         only: scalar_type
-      use omp_lib,            only: omp_get_thread_num
-      use omp_lib,            only: omp_get_max_threads
-      use mesh_mod,           only: mesh_type
-
-      implicit none
-
-      real(kind=r_def), intent(out) :: field_norm
-      type(r_solver_field_type), intent(in) :: field1, field2
-
-      type(scalar_type)                           :: global_sum
-      integer(kind=i_def)                         :: df
-      real(kind=r_double), allocatable, dimension(:) :: l_field_norm
-      integer(kind=i_def)                         :: th_idx
-      integer(kind=i_def)                         :: loop0_start, loop0_stop
-      integer(kind=i_def)                         :: nthreads
-      type(r_solver_field_proxy_type)             :: field1_proxy, field2_proxy
-      integer(kind=i_def)                         :: max_halo_depth_mesh
-      type(mesh_type), pointer                    :: mesh => null()
-      !
-      ! Determine the number of OpenMP threads
-      !
-      nthreads = omp_get_max_threads()
-      !
-      ! Initialise field and/or operator proxies
-      !
-      field1_proxy = field1%get_proxy()
-      field2_proxy = field2%get_proxy()
-      !
-      ! Create a mesh object
-      !
-      mesh => field1_proxy%vspace%get_mesh()
-      max_halo_depth_mesh = mesh%get_halo_depth()
-      !
-      ! Set-up all of the loop bounds
-      !
-      loop0_start = 1
-      loop0_stop = field1_proxy%vspace%get_last_dof_owned()
-      !
-      ! Call kernels and communication routines
-      !
-      !
-      ! Zero summation variables
-      !
-      field_norm = 0.0_r_def
-      ALLOCATE (l_field_norm(nthreads))
-      l_field_norm = 0.0_r_double
-      !
-      !$omp parallel default(shared), private(df,th_idx)
-      th_idx = omp_get_thread_num()+1
-      !$omp do schedule(static)
-      DO df=loop0_start,loop0_stop
-        l_field_norm(th_idx) = l_field_norm(th_idx) + real(field1_proxy%data(df),r_double)*real(field2_proxy%data(df),r_double)
-      END DO
-      !$omp end do
-      !$omp end parallel
-      !
-      ! sum the partial results sequentially
-      !
-      DO th_idx=1,nthreads
-        field_norm = field_norm+real(l_field_norm(th_idx),r_def)
-      END DO
-      DEALLOCATE (l_field_norm)
-      global_sum%value = field_norm
-      field_norm = global_sum%get_sum()
-      !
-    end subroutine invoke_rdouble_X_innerproduct_Y
-
+  end subroutine invoke_deep_int_setval_c
 
     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     subroutine invoke_inc_rdefX_plus_rsolverY(X, Y)
@@ -278,29 +174,29 @@ contains
       USE mesh_mod, ONLY: mesh_type
       TYPE(field_type), intent(in) :: dummy_fine, dummy_coarse, weights_high_low, weights_low_high
       TYPE(quadrature_xyoz_type), intent(in) :: qr
-      INTEGER(KIND=i_def) cell
-      INTEGER(KIND=i_def) loop0_start, loop0_stop
+      INTEGER(KIND=i_def) :: cell
+      INTEGER(KIND=i_def) :: loop0_start, loop0_stop
       REAL(KIND=r_def), allocatable :: basis_adspc2_dummy_coarse_qr(:,:,:,:)
-      INTEGER(KIND=i_def) dim_adspc2_dummy_coarse
+      INTEGER(KIND=i_def) :: dim_adspc2_dummy_coarse
       REAL(KIND=r_def), pointer :: weights_xy_qr(:) => null(), weights_z_qr(:) => null()
-      INTEGER(KIND=i_def) np_xy_qr, np_z_qr
-      INTEGER(KIND=i_def) nlayers_dummy_fine
+      INTEGER(KIND=i_def) :: np_xy_qr, np_z_qr
+      INTEGER(KIND=i_def) :: nlayers_dummy_fine
       REAL(KIND=r_def), pointer, dimension(:) :: weights_low_high_data => null()
       REAL(KIND=r_def), pointer, dimension(:) :: weights_high_low_data => null()
       REAL(KIND=r_def), pointer, dimension(:) :: dummy_coarse_data => null()
       REAL(KIND=r_def), pointer, dimension(:) :: dummy_fine_data => null()
-      TYPE(field_proxy_type) dummy_fine_proxy, dummy_coarse_proxy, weights_high_low_proxy, weights_low_high_proxy
-      TYPE(quadrature_xyoz_proxy_type) qr_proxy
+      TYPE(field_proxy_type) :: dummy_fine_proxy, dummy_coarse_proxy, weights_high_low_proxy, weights_low_high_proxy
+      TYPE(quadrature_xyoz_proxy_type) :: qr_proxy
       INTEGER(KIND=i_def), pointer :: map_adspc1_dummy_fine(:,:) => null(), map_adspc2_dummy_coarse(:,:) => null(), &
 &map_adspc3_weights_high_low(:,:) => null()
-      INTEGER(KIND=i_def) ndf_adspc1_dummy_fine, undf_adspc1_dummy_fine, ndf_adspc2_dummy_coarse, undf_adspc2_dummy_coarse, &
+      INTEGER(KIND=i_def) :: ndf_adspc1_dummy_fine, undf_adspc1_dummy_fine, ndf_adspc2_dummy_coarse, undf_adspc2_dummy_coarse, &
 &ndf_adspc3_weights_high_low, undf_adspc3_weights_high_low
-      INTEGER(KIND=i_def) ncell_dummy_fine, ncpc_dummy_fine_dummy_coarse_x, ncpc_dummy_fine_dummy_coarse_y
+      INTEGER(KIND=i_def) :: ncell_dummy_fine, ncpc_dummy_fine_dummy_coarse_x, ncpc_dummy_fine_dummy_coarse_y
       INTEGER(KIND=i_def), pointer :: cell_map_dummy_coarse(:,:,:) => null()
       TYPE(mesh_map_type), pointer :: mmap_dummy_fine_dummy_coarse => null()
-      INTEGER(KIND=i_def) max_halo_depth_mesh_dummy_fine
+      INTEGER(KIND=i_def) :: max_halo_depth_mesh_dummy_fine
       TYPE(mesh_type), pointer :: mesh_dummy_fine => null()
-      INTEGER(KIND=i_def) max_halo_depth_mesh_dummy_coarse
+      INTEGER(KIND=i_def) :: max_halo_depth_mesh_dummy_coarse
       TYPE(mesh_type), pointer :: mesh_dummy_coarse => null()
       !
       ! Initialise field and/or operator proxies
@@ -406,23 +302,23 @@ contains
       USE mesh_map_mod, ONLY: mesh_map_type
       USE mesh_mod, ONLY: mesh_type
       TYPE(field_type), intent(in) :: fine_field, coarse_field, weights_high_to_low
-      INTEGER(KIND=i_def) cell
-      INTEGER(KIND=i_def) loop0_start, loop0_stop
-      INTEGER(KIND=i_def) nlayers_fine_field
+      INTEGER(KIND=i_def) :: cell
+      INTEGER(KIND=i_def) :: loop0_start, loop0_stop
+      INTEGER(KIND=i_def) :: nlayers_fine_field
       REAL(KIND=r_def), pointer, dimension(:) :: weights_high_to_low_data => null()
       REAL(KIND=r_def), pointer, dimension(:) :: coarse_field_data => null()
       REAL(KIND=r_def), pointer, dimension(:) :: fine_field_data => null()
-      TYPE(field_proxy_type) fine_field_proxy, coarse_field_proxy, weights_high_to_low_proxy
+      TYPE(field_proxy_type) :: fine_field_proxy, coarse_field_proxy, weights_high_to_low_proxy
       INTEGER(KIND=i_def), pointer :: map_adspc1_fine_field(:,:) => null(), map_adspc2_coarse_field(:,:) => null(), &
 &map_adspc3_weights_high_to_low(:,:) => null()
-      INTEGER(KIND=i_def) ndf_adspc1_fine_field, undf_adspc1_fine_field, ndf_adspc2_coarse_field, undf_adspc2_coarse_field, &
+      INTEGER(KIND=i_def) :: ndf_adspc1_fine_field, undf_adspc1_fine_field, ndf_adspc2_coarse_field, undf_adspc2_coarse_field, &
 &ndf_adspc3_weights_high_to_low, undf_adspc3_weights_high_to_low
-      INTEGER(KIND=i_def) ncell_fine_field, ncpc_fine_field_coarse_field_x, ncpc_fine_field_coarse_field_y
+      INTEGER(KIND=i_def) :: ncell_fine_field, ncpc_fine_field_coarse_field_x, ncpc_fine_field_coarse_field_y
       INTEGER(KIND=i_def), pointer :: cell_map_coarse_field(:,:,:) => null()
       TYPE(mesh_map_type), pointer :: mmap_fine_field_coarse_field => null()
-      INTEGER(KIND=i_def) max_halo_depth_mesh_fine_field
+      INTEGER(KIND=i_def) :: max_halo_depth_mesh_fine_field
       TYPE(mesh_type), pointer :: mesh_fine_field => null()
-      INTEGER(KIND=i_def) max_halo_depth_mesh_coarse_field
+      INTEGER(KIND=i_def) :: max_halo_depth_mesh_coarse_field
       TYPE(mesh_type), pointer :: mesh_coarse_field => null()
       !
       ! Initialise field and/or operator proxies
@@ -504,23 +400,23 @@ contains
       USE mesh_map_mod, ONLY: mesh_map_type
       USE mesh_mod, ONLY: mesh_type
       TYPE(field_type), intent(in) :: coarse_field, fine_field, weights_low_to_high
-      INTEGER(KIND=i_def) cell
-      INTEGER(KIND=i_def) loop0_start, loop0_stop
-      INTEGER(KIND=i_def) nlayers_coarse_field
+      INTEGER(KIND=i_def) :: cell
+      INTEGER(KIND=i_def) :: loop0_start, loop0_stop
+      INTEGER(KIND=i_def) :: nlayers_coarse_field
       REAL(KIND=r_def), pointer, dimension(:) :: weights_low_to_high_data => null()
       REAL(KIND=r_def), pointer, dimension(:) :: fine_field_data => null()
       REAL(KIND=r_def), pointer, dimension(:) :: coarse_field_data => null()
-      TYPE(field_proxy_type) coarse_field_proxy, fine_field_proxy, weights_low_to_high_proxy
+      TYPE(field_proxy_type) :: coarse_field_proxy, fine_field_proxy, weights_low_to_high_proxy
       INTEGER(KIND=i_def), pointer :: map_adspc1_coarse_field(:,:) => null(), map_adspc2_fine_field(:,:) => null(), &
 &map_adspc3_weights_low_to_high(:,:) => null()
-      INTEGER(KIND=i_def) ndf_adspc1_coarse_field, undf_adspc1_coarse_field, ndf_adspc2_fine_field, undf_adspc2_fine_field, &
+      INTEGER(KIND=i_def) :: ndf_adspc1_coarse_field, undf_adspc1_coarse_field, ndf_adspc2_fine_field, undf_adspc2_fine_field, &
 &ndf_adspc3_weights_low_to_high, undf_adspc3_weights_low_to_high
-      INTEGER(KIND=i_def) ncell_fine_field, ncpc_fine_field_coarse_field_x, ncpc_fine_field_coarse_field_y
+      INTEGER(KIND=i_def) :: ncell_fine_field, ncpc_fine_field_coarse_field_x, ncpc_fine_field_coarse_field_y
       INTEGER(KIND=i_def), pointer :: cell_map_coarse_field(:,:,:) => null()
       TYPE(mesh_map_type), pointer :: mmap_fine_field_coarse_field => null()
-      INTEGER(KIND=i_def) max_halo_depth_mesh_fine_field
+      INTEGER(KIND=i_def) :: max_halo_depth_mesh_fine_field
       TYPE(mesh_type), pointer :: mesh_fine_field => null()
-      INTEGER(KIND=i_def) max_halo_depth_mesh_coarse_field
+      INTEGER(KIND=i_def) :: max_halo_depth_mesh_coarse_field
       TYPE(mesh_type), pointer :: mesh_coarse_field => null()
       !
       ! Initialise field and/or operator proxies
@@ -605,29 +501,29 @@ contains
     USE mesh_mod, ONLY: mesh_type
     TYPE(field_type), intent(in) :: dummy_fine, dummy_coarse, weights_high_low, weights_low_high
     TYPE(quadrature_xyoz_type), intent(in) :: qr
-    INTEGER(KIND=i_def) cell
-    INTEGER(KIND=i_def) loop0_start, loop0_stop
+    INTEGER(KIND=i_def) :: cell
+    INTEGER(KIND=i_def) :: loop0_start, loop0_stop
     REAL(KIND=r_def), allocatable :: basis_adspc2_dummy_coarse_qr(:,:,:,:)
-    INTEGER(KIND=i_def) dim_adspc2_dummy_coarse
+    INTEGER(KIND=i_def) :: dim_adspc2_dummy_coarse
     REAL(KIND=r_def), pointer :: weights_xy_qr(:) => null(), weights_z_qr(:) => null()
-    INTEGER(KIND=i_def) np_xy_qr, np_z_qr
-    INTEGER(KIND=i_def) nlayers_dummy_fine
+    INTEGER(KIND=i_def) :: np_xy_qr, np_z_qr
+    INTEGER(KIND=i_def) :: nlayers_dummy_fine
     REAL(KIND=r_def), pointer, dimension(:) :: weights_low_high_data => null()
     REAL(KIND=r_def), pointer, dimension(:) :: weights_high_low_data => null()
     REAL(KIND=r_def), pointer, dimension(:) :: dummy_coarse_data => null()
     REAL(KIND=r_def), pointer, dimension(:) :: dummy_fine_data => null()
-    TYPE(field_proxy_type) dummy_fine_proxy, dummy_coarse_proxy, weights_high_low_proxy, weights_low_high_proxy
-    TYPE(quadrature_xyoz_proxy_type) qr_proxy
+    TYPE(field_proxy_type) :: dummy_fine_proxy, dummy_coarse_proxy, weights_high_low_proxy, weights_low_high_proxy
+    TYPE(quadrature_xyoz_proxy_type) :: qr_proxy
     INTEGER(KIND=i_def), pointer :: map_adspc1_dummy_fine(:,:) => null(), map_adspc2_dummy_coarse(:,:) => null(), &
 &map_adspc3_weights_high_low(:,:) => null()
-    INTEGER(KIND=i_def) ndf_adspc1_dummy_fine, undf_adspc1_dummy_fine, ndf_adspc2_dummy_coarse, undf_adspc2_dummy_coarse, &
+    INTEGER(KIND=i_def) :: ndf_adspc1_dummy_fine, undf_adspc1_dummy_fine, ndf_adspc2_dummy_coarse, undf_adspc2_dummy_coarse, &
 &ndf_adspc3_weights_high_low, undf_adspc3_weights_high_low
-    INTEGER(KIND=i_def) ncell_dummy_fine, ncpc_dummy_fine_dummy_coarse_x, ncpc_dummy_fine_dummy_coarse_y
+    INTEGER(KIND=i_def) :: ncell_dummy_fine, ncpc_dummy_fine_dummy_coarse_x, ncpc_dummy_fine_dummy_coarse_y
     INTEGER(KIND=i_def), pointer :: cell_map_dummy_coarse(:,:,:) => null()
     TYPE(mesh_map_type), pointer :: mmap_dummy_fine_dummy_coarse => null()
-    INTEGER(KIND=i_def) max_halo_depth_mesh_dummy_fine
+    INTEGER(KIND=i_def) :: max_halo_depth_mesh_dummy_fine
     TYPE(mesh_type), pointer :: mesh_dummy_fine => null()
-    INTEGER(KIND=i_def) max_halo_depth_mesh_dummy_coarse
+    INTEGER(KIND=i_def) :: max_halo_depth_mesh_dummy_coarse
     TYPE(mesh_type), pointer :: mesh_dummy_coarse => null()
     !
     ! Initialise field and/or operator proxies
@@ -735,26 +631,26 @@ contains
       USE mesh_mod, ONLY: mesh_type
       TYPE(field_type), intent(in) :: target_field, source_field, weights
       TYPE(integer_field_type), intent(in) :: face_selector_ew, face_selector_ns
-      INTEGER(KIND=i_def) cell
-      INTEGER(KIND=i_def) loop0_start, loop0_stop
-      INTEGER(KIND=i_def) nlayers_target_field
+      INTEGER(KIND=i_def) :: cell
+      INTEGER(KIND=i_def) :: loop0_start, loop0_stop
+      INTEGER(KIND=i_def) :: nlayers_target_field
       INTEGER(KIND=i_def), pointer, dimension(:) :: face_selector_ns_data => null()
       INTEGER(KIND=i_def), pointer, dimension(:) :: face_selector_ew_data => null()
-      TYPE(integer_field_proxy_type) face_selector_ew_proxy, face_selector_ns_proxy
+      TYPE(integer_field_proxy_type) :: face_selector_ew_proxy, face_selector_ns_proxy
       REAL(KIND=r_def), pointer, dimension(:) :: weights_data => null()
       REAL(KIND=r_def), pointer, dimension(:) :: source_field_data => null()
       REAL(KIND=r_def), pointer, dimension(:) :: target_field_data => null()
-      TYPE(field_proxy_type) target_field_proxy, source_field_proxy, weights_proxy
+      TYPE(field_proxy_type) :: target_field_proxy, source_field_proxy, weights_proxy
       INTEGER(KIND=i_def), pointer :: map_adspc1_target_field(:,:) => null(), map_adspc2_source_field(:,:) => null(), &
 &map_adspc3_weights(:,:) => null(), map_adspc4_face_selector_ew(:,:) => null()
-      INTEGER(KIND=i_def) ndf_adspc1_target_field, undf_adspc1_target_field, ndf_adspc2_source_field, undf_adspc2_source_field, &
+      INTEGER(KIND=i_def) :: ndf_adspc1_target_field, undf_adspc1_target_field, ndf_adspc2_source_field, undf_adspc2_source_field, &
 &ndf_adspc3_weights, undf_adspc3_weights, ndf_adspc4_face_selector_ew, undf_adspc4_face_selector_ew
-      INTEGER(KIND=i_def) ncell_source_field, ncpc_source_field_target_field_x, ncpc_source_field_target_field_y
+      INTEGER(KIND=i_def) :: ncell_source_field, ncpc_source_field_target_field_x, ncpc_source_field_target_field_y
       INTEGER(KIND=i_def), pointer :: cell_map_target_field(:,:,:) => null()
       TYPE(mesh_map_type), pointer :: mmap_source_field_target_field => null()
-      INTEGER(KIND=i_def) max_halo_depth_mesh_target_field
+      INTEGER(KIND=i_def) :: max_halo_depth_mesh_target_field
       TYPE(mesh_type), pointer :: mesh_target_field => null()
-      INTEGER(KIND=i_def) max_halo_depth_mesh_source_field
+      INTEGER(KIND=i_def) :: max_halo_depth_mesh_source_field
       TYPE(mesh_type), pointer :: mesh_source_field => null()
       !
       ! Initialise field and/or operator proxies
@@ -846,26 +742,26 @@ contains
       USE mesh_mod, ONLY: mesh_type
       TYPE(field_type), intent(in) :: target_field, source_field, weights
       TYPE(integer_field_type), intent(in) :: face_selector_ew, face_selector_ns
-      INTEGER(KIND=i_def) cell
-      INTEGER(KIND=i_def) loop0_start, loop0_stop
-      INTEGER(KIND=i_def) nlayers_target_field
+      INTEGER(KIND=i_def) :: cell
+      INTEGER(KIND=i_def) :: loop0_start, loop0_stop
+      INTEGER(KIND=i_def) :: nlayers_target_field
       INTEGER(KIND=i_def), pointer, dimension(:) :: face_selector_ns_data => null()
       INTEGER(KIND=i_def), pointer, dimension(:) :: face_selector_ew_data => null()
-      TYPE(integer_field_proxy_type) face_selector_ew_proxy, face_selector_ns_proxy
+      TYPE(integer_field_proxy_type) :: face_selector_ew_proxy, face_selector_ns_proxy
       REAL(KIND=r_def), pointer, dimension(:) :: weights_data => null()
       REAL(KIND=r_def), pointer, dimension(:) :: source_field_data => null()
       REAL(KIND=r_def), pointer, dimension(:) :: target_field_data => null()
-      TYPE(field_proxy_type) target_field_proxy, source_field_proxy, weights_proxy
+      TYPE(field_proxy_type) :: target_field_proxy, source_field_proxy, weights_proxy
       INTEGER(KIND=i_def), pointer :: map_adspc1_target_field(:,:) => null(), map_adspc2_source_field(:,:) => null(), &
 &map_adspc3_weights(:,:) => null(), map_adspc4_face_selector_ew(:,:) => null()
-      INTEGER(KIND=i_def) ndf_adspc1_target_field, undf_adspc1_target_field, ndf_adspc2_source_field, undf_adspc2_source_field, &
+      INTEGER(KIND=i_def) :: ndf_adspc1_target_field, undf_adspc1_target_field, ndf_adspc2_source_field, undf_adspc2_source_field, &
 &ndf_adspc3_weights, undf_adspc3_weights, ndf_adspc4_face_selector_ew, undf_adspc4_face_selector_ew
-      INTEGER(KIND=i_def) ncell_target_field, ncpc_target_field_source_field_x, ncpc_target_field_source_field_y
+      INTEGER(KIND=i_def) :: ncell_target_field, ncpc_target_field_source_field_x, ncpc_target_field_source_field_y
       INTEGER(KIND=i_def), pointer :: cell_map_source_field(:,:,:) => null()
       TYPE(mesh_map_type), pointer :: mmap_target_field_source_field => null()
-      INTEGER(KIND=i_def) max_halo_depth_mesh_target_field
+      INTEGER(KIND=i_def) :: max_halo_depth_mesh_target_field
       TYPE(mesh_type), pointer :: mesh_target_field => null()
-      INTEGER(KIND=i_def) max_halo_depth_mesh_source_field
+      INTEGER(KIND=i_def) :: max_halo_depth_mesh_source_field
       TYPE(mesh_type), pointer :: mesh_source_field => null()
       !
       ! Initialise field and/or operator proxies

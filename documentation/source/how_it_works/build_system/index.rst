@@ -4,6 +4,10 @@
     under which the code may be used.
    -----------------------------------------------------------------------------
 
+..
+   Some content in this file was generated or refactored with assistance from
+   - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #514.
+
 Build System
 ============
 
@@ -16,4 +20,5 @@ Build System
    configuration_meta
    library_import
    dependerator
+   preprocessing
    psyclone_mk

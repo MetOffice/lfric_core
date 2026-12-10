@@ -24,7 +24,8 @@ module lfric_xios_field_mod
   use xios,                 only: xios_domain, xios_axis, xios_grid,          &
                                   xios_gridgroup, xios_is_valid_grid,         &
                                   xios_field,xios_fieldgroup, xios_add_child, &
-                                  xios_get_handle, xios_set_attr, xios_get_attr
+                                  xios_get_handle, xios_set_attr, xios_get_attr, &
+                                  xios_is_valid_field
 
   implicit none
 
@@ -106,25 +107,30 @@ function lfric_xios_field_constructor(model_field, xios_id, fieldgroup_id) resul
     self%fieldgroup_id = "field_definition"
   end if
 
+  ! Set XIOS field name to be the same as the model field name by default
+  self%xios_name = trim(adjustl(model_field%get_name()))
+
   return
 
 end function lfric_xios_field_constructor
 
 !> Registers a representation of the model field with the associated XIOS field
 !> group
-subroutine register(self, field_read_access)
+subroutine register(self, ugrid)
 
   implicit none
 
   class(lfric_xios_field_type), intent(inout) :: self
-  logical,                      intent(in)    :: field_read_access
+  logical, optional,            intent(in)    :: ugrid
 
   type(xios_fieldgroup) :: fieldgroup_hdl
   type(xios_domain)     :: domain
   type(xios_axis)       :: vert_axis, ndata_axis
   type(xios_gridgroup)  :: grid_definition
   type(xios_grid)       :: new_grid
-  character(str_def)    :: domain_id, axis_id, grid_id
+  character(str_def)    :: domain_id, axis_id, grid_id, grid_tag
+
+  logical :: ugrid_format
 
   type(mesh_type),           pointer :: mesh => null()
   type(function_space_type), pointer :: vspace => null()
@@ -133,12 +139,22 @@ subroutine register(self, field_read_access)
                   "] with field group ["//trim(self%fieldgroup_id)//"]", &
                   log_level_trace )
 
+  ugrid_format = .true.
+  if (present(ugrid)) then
+    ugrid_format = ugrid
+  end if
+
+  ! If this field is already registered with XIOS, get the existing handle,
+  ! otherwise a new one will be created below as part of `xios_add_child`.
+  if (xios_is_valid_field(self%xios_id)) then
+    call xios_get_handle(trim(adjustl(self%xios_id)), self%handle)
+    call xios_get_attr(self%handle, name=self%xios_name)
+  end if
+
   ! Get field group handle and add field
   call xios_get_handle(trim(adjustl(self%fieldgroup_id)), fieldgroup_hdl)
   call xios_add_child(fieldgroup_hdl, self%handle, trim(self%xios_id))
-  call xios_set_attr( self%handle,                                     &
-                      name=trim(adjustl(self%model_field%get_name())), &
-                      read_access=field_read_access )
+  call xios_set_attr(self%handle, name=trim(adjustl(self%xios_name)))
 
   ! Set up dimensions of output field
   vspace => self%model_field%get_function_space()
@@ -160,6 +176,13 @@ subroutine register(self, field_read_access)
     axis_id  ="vert_axis_half_levels"
   end select
 
+  ! Use CF domains if not UGRID
+  grid_tag = "_grid"
+  if (.not. ugrid_format) then
+    domain_id = trim(domain_id)//"_cf"
+    grid_tag  = "_cf_grid"
+  end if
+
   mesh => self%model_field%get_mesh()
   ! If field had only a single layer of DoFs then define this using a domain,
   ! otherwise use a grid.
@@ -171,12 +194,12 @@ subroutine register(self, field_read_access)
 
     ! Create grid ID using function space information.
     if (vspace%get_ndata() == 1) then
-      grid_id = trim(name_from_functionspace(self%model_field%which_function_space()))//"_grid"
+      grid_id = trim(name_from_functionspace(self%model_field%which_function_space()))//trim(grid_tag)
     else if (mesh%get_nlayers() == 1) then
-      grid_id = trim(domain_id)//"_"//char(vspace%get_ndata())//"_grid"
+      grid_id = trim(domain_id)//"_"//char(vspace%get_ndata())//trim(grid_tag)
     else
       grid_id = trim(name_from_functionspace(self%model_field%which_function_space()))// &
-                "_ndata_"//char(vspace%get_ndata())//"_grid"
+                "_ndata_"//char(vspace%get_ndata())//trim(grid_tag)
     end if
 
     ! If this grid does not already exist, create it.
