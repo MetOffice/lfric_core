@@ -425,8 +425,8 @@ module sci_iterative_solver_mod
           result(self)
        class(abstract_linear_operator_type), target, intent(in) :: lin_op
        class(abstract_preconditioner_type),  target, intent(in) :: prec
-       real(kind=r_def),                             intent(in) :: r_tol
-       real(kind=r_def),                             intent(in) :: a_tol
+       real(kind=r_def), dimension(:),               intent(in) :: r_tol
+       real(kind=r_def), dimension(:),               intent(in) :: a_tol
        integer(kind=i_def),                          intent(in) :: max_iter
        logical(kind=l_def),                          intent(in) :: monitor_convergence
        logical(kind=l_def),                          intent(in) :: fail_on_non_converged
@@ -1478,7 +1478,7 @@ contains
     class(abstract_preconditioner_type),  target, intent(in) :: prec
     integer(kind=i_def),                          intent(in) :: gcrk
     real(kind=r_def), dimension(:),               intent(in) :: r_tol
-    real(kind=r_def),                             intent(in) :: a_tol
+    real(kind=r_def), dimension(:),               intent(in) :: a_tol
     integer(kind=i_def),                          intent(in) :: max_iter
     logical(kind=l_def),                          intent(in) :: monitor_convergence
     logical(kind=l_def),                          intent(in) :: fail_on_non_converged
