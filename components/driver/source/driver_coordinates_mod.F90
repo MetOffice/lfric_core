@@ -655,7 +655,7 @@ contains
     integer(kind=i_def) :: k, df, dfk, vert
     real(kind=r_def)    :: longitude, latitude, radius
 
-    real(kind=r_def) :: interp_weight, max_lon, min_lon
+    real(kind=r_def) :: interp_weight, max_lon
     real(kind=r_def) :: v_xyz(3), v_lon, v_lat, v_r
     real(kind=r_def) :: vertex_local_coords(3,nverts)
 
@@ -663,7 +663,6 @@ contains
     do k = 0, nlayers-1
       vertex_local_coords(:,:) = column_coords(:,:,k+1)
 
-      min_lon = 2.0_r_def*PI
       max_lon = -2.0_r_def*PI
 
       ! In order to safely handle dateline, first get range of longitudes for
@@ -677,7 +676,6 @@ contains
         end if
         call xyz2llr(v_xyz(1),v_xyz(2),v_xyz(3),v_lon,v_lat,v_r)
 
-        min_lon = MIN(min_lon, v_lon)
         max_lon = MAX(max_lon, v_lon)
       end do
 
@@ -701,8 +699,10 @@ contains
           end if
           call xyz2llr(v_xyz(1),v_xyz(2),v_xyz(3),v_lon,v_lat,v_r)
 
-          ! If cell spans the dateline (i.e. max_lon - min_lon > PI), adjust
-          ! the lower longitudes by adding 2*PI
+          ! If cell spans the dateline (i.e. the span in longitude > PI), adjust
+          ! the longitudes of vertices on the eastern side by adding 2*PI
+          ! Detect these from checking the difference between the current vertex
+          ! and the maximum for this cell
           if ( max_lon - v_lon > PI ) then
             v_lon = v_lon + 2.0_r_def*PI
           end if
