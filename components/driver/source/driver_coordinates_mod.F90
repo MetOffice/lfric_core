@@ -699,10 +699,11 @@ contains
           end if
           call xyz2llr(v_xyz(1),v_xyz(2),v_xyz(3),v_lon,v_lat,v_r)
 
-          ! If cell spans the dateline (i.e. the span in longitude > PI), adjust
-          ! the longitudes of vertices on the eastern side by adding 2*PI
+          ! If cell spans the dateline, adjust the longitudes of vertices on the
+          ! eastern side by adding 2*PI
           ! Detect these from checking the difference between the current vertex
-          ! and the maximum for this cell
+          ! and the maximum for this cell: for any reasonable mesh a difference
+          ! of greater than PI will indicate the presence of the dateline
           if ( max_lon - v_lon > PI ) then
             v_lon = v_lon + 2.0_r_def*PI
           end if
