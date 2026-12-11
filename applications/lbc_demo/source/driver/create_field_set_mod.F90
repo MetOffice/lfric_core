@@ -38,7 +38,8 @@ subroutine create_field_set(modeldb, fld_collection, mesh)
   type(modeldb_type), intent(in)    :: modeldb
 
   type(field_collection_type), pointer, intent(inout) :: fld_collection
-  type(mesh_type),             pointer, intent(in)    :: mesh
+
+  type(mesh_type), intent(in) :: mesh
 
 
   type(field_type)         :: fld

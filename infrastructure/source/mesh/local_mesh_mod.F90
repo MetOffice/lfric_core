@@ -287,10 +287,11 @@ contains
                                name )
     implicit none
 
-    class(local_mesh_type), intent(out)          :: self
-    type(global_mesh_type), intent(in), pointer  :: global_mesh
-    type(partition_type),   intent(in)           :: partition
-    character(str_def),     intent(in), optional :: name
+    class(local_mesh_type), intent(out) :: self
+    type(global_mesh_type), intent(in)  :: global_mesh
+    type(partition_type),   intent(in)  :: partition
+
+    character(str_def), intent(in), optional :: name
 
     integer(i_def)                               :: depth
     integer(i_def)                               :: cell_lid
@@ -615,11 +616,12 @@ contains
 
   class(local_mesh_type), intent(out)          :: self
 
-  type(global_mesh_type), intent(in), pointer  :: global_lam_mesh
-  type(global_mesh_type), intent(in), pointer  :: global_lbc_mesh
+  type(global_mesh_type), intent(in) :: global_lam_mesh
+  type(global_mesh_type), intent(in) :: global_lbc_mesh
 
-  type(local_mesh_type),  intent(in), pointer  :: local_lam_mesh
-  character(str_def),     intent(in), optional :: name
+  type(local_mesh_type), intent(in) :: local_lam_mesh
+
+  character(str_def), intent(in), optional :: name
 
   integer(i_def), allocatable, intent(out), optional :: cell_map(:)
   integer(i_def), allocatable, intent(out), optional :: edge_map(:)

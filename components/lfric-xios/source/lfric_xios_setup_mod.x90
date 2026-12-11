@@ -557,16 +557,16 @@ contains
 
     implicit none
 
-    type(mesh_type), pointer, intent(in)    :: twod_mesh
-    type(field_type),         intent(in)    :: nodal_coords(3)
-    type(field_type),         intent(in)    :: chi(:)
-    integer(kind=i_def),      intent(in)    :: nlayers
-    integer(kind=i_def),      intent(in)    :: ncells
-    real(kind=r_def),         intent(out)   :: lon_coords(:), lat_coords(:)
-    real(kind=dp_xios),       intent(inout) :: face_bnds_lon_coords(:,:)
-    real(kind=dp_xios),       intent(inout) :: face_bnds_lat_coords(:,:)
-    real(kind=dp_xios),       intent(inout) :: edge_bnds_lon_coords(:,:)
-    real(kind=dp_xios),       intent(inout) :: edge_bnds_lat_coords(:,:)
+    type(mesh_type),     intent(in)    :: twod_mesh
+    type(field_type),    intent(in)    :: nodal_coords(3)
+    type(field_type),    intent(in)    :: chi(:)
+    integer(kind=i_def), intent(in)    :: nlayers
+    integer(kind=i_def), intent(in)    :: ncells
+    real(kind=r_def),    intent(out)   :: lon_coords(:), lat_coords(:)
+    real(kind=dp_xios),  intent(inout) :: face_bnds_lon_coords(:,:)
+    real(kind=dp_xios),  intent(inout) :: face_bnds_lat_coords(:,:)
+    real(kind=dp_xios),  intent(inout) :: edge_bnds_lon_coords(:,:)
+    real(kind=dp_xios),  intent(inout) :: edge_bnds_lat_coords(:,:)
 
     integer(kind=i_def) :: cell, last_owned_edge
     integer(kind=i_def) :: ndf_chi, ndf_x
@@ -727,11 +727,12 @@ contains
     implicit none
 
     ! Arguments
-    integer(kind=i_def),           intent(in) :: fs_id
-    character(len=*),              intent(in) :: domain_name
-    type(mesh_type),     pointer,  intent(in) :: mesh
-    type(field_type),              intent(in) :: chi(3)
-    logical(kind=l_def),           intent(in) :: use_index
+    integer(kind=i_def), intent(in) :: fs_id
+    character(len=*),    intent(in) :: domain_name
+    type(mesh_type),     intent(in) :: mesh
+    type(field_type),    intent(in) :: chi(3)
+    logical(kind=l_def), intent(in) :: use_index
+
     integer(kind=i_def), optional, intent(in) :: k_order_h
     integer(kind=i_def), optional, intent(in) :: k_order_v
 
@@ -1114,9 +1115,9 @@ contains
 
     implicit none
 
-    character(len=*),         intent(in) :: axis_id
-    type(mesh_type), pointer, intent(in) :: mesh
-    integer(kind=i_def),      intent(in) :: fs_id
+    character(len=*),    intent(in) :: axis_id
+    type(mesh_type),     intent(in) :: mesh
+    integer(kind=i_def), intent(in) :: fs_id
 
     type(function_space_type), pointer :: domain_fs
     real(dp_xios), allocatable         :: dp_levels(:)

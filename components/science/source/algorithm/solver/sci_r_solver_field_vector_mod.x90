@@ -350,9 +350,11 @@ contains
   ! Copy a field into the field vector
   subroutine initialise_field(self, position, fs)
     implicit none
-    class(r_solver_field_vector_type ),       intent(inout) :: self
-    integer(kind=i_def),                intent(in) :: position
-    type(function_space_type), pointer, intent(in) :: fs
+    class(r_solver_field_vector_type ), intent(inout) :: self
+
+    integer(kind=i_def), intent(in) :: position
+
+    type(function_space_type), intent(in) :: fs
 
     if(position > size(self%vector)) then
        write(log_scratch_space,'(A,2(":",I2))') &
