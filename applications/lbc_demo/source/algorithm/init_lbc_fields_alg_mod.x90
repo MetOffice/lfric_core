@@ -73,7 +73,6 @@ module init_lbc_fields_alg_mod
     integer(i_def) :: set_lbc
 
     logical :: use_xios_io
-    logical :: write_diag
 
     logical :: enable_lbc
     logical :: write_lbc
@@ -96,7 +95,6 @@ module init_lbc_fields_alg_mod
 
     geometry    = modeldb%config%base_mesh%geometry()
     use_xios_io = modeldb%config%io%use_xios_io()
-    write_diag  = modeldb%config%io%write_diag()
     enable_lbc  = modeldb%config%lbc_demo%enable_lbc()
     lbc_source  = modeldb%config%lbc_demo%lbc_source()
     set_lbc     = modeldb%config%lbc_demo%set_lbc()
@@ -126,7 +124,7 @@ module init_lbc_fields_alg_mod
     ! Set up field with an IO behaviour
     ! (XIOS only at present)
     !=====================================
-    if ( write_diag .and. use_xios_io ) then
+    if ( write_lbc .and. use_xios_io ) then
       tmp_write_ptr => write_field_generic
       tmp_read_ptr  => read_field_generic
     else

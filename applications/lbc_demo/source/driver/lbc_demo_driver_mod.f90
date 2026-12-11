@@ -48,6 +48,15 @@ module lbc_demo_driver_mod
   type(inventory_by_mesh_type) :: chi_inventory
   type(inventory_by_mesh_type) :: panel_id_inventory
 
+  ! I/O context suffixes for diagnostic and LBC output
+  character(*), parameter :: diag_context_suffix = ':diags'
+  character(*), parameter :: lbc_context_suffix  = ':lbcs'
+
+  ! UGRID mesh name for LBC output, distinct from the default "Mesh2d"
+  ! used for the LAM mesh, as XIOS holds UGRID meshes by name for the
+  ! duration of a run
+  character(*), parameter :: lbc_ugrid_mesh_name = 'Mesh2d_lbc'
+
   public initialise, step, finalise
 
 contains
@@ -79,8 +88,6 @@ subroutine initialise( program_name, modeldb)
 
   character(str_def) :: prime_mesh_name
   character(str_def) :: lbc_mesh_name
-  character(str_def) :: output_mesh_name
-  character(str_def) :: context_name
 
   integer(i_def) :: stencil_depth(1)
   integer(i_def) :: geometry
@@ -231,27 +238,20 @@ subroutine initialise( program_name, modeldb)
   !=======================================================================
   ! Setup general I/O system.
   !=======================================================================
-  ! Initialise I/O context
+  ! Diagnostics on the LAM mesh and LBC fields on the LBC mesh are
+  ! written through separate I/O contexts, so may be requested
+  ! independently of each other.
   if (write_diag) then
+    call init_output_context( trim(program_name)//diag_context_suffix, &
+                              prime_mesh_name, modeldb,                &
+                              geometry, topology )
+  end if
 
-    if (enable_lbc .and. write_lbc) then
-      ! Output LBCs
-      context_name     = trim(program_name)//':lbcs'
-      output_mesh_name = trim(prime_mesh_name)//'-lbc'
-    else
-      ! Diagnostics
-      context_name     = trim(program_name)//':diags'
-      output_mesh_name = trim(prime_mesh_name)
-    end if
-
-    write(log_scratch_space,'(A)')                     &
-        'Setting up context ' // trim(context_name) // &
-        ' for ' // trim(output_mesh_name)
-    call log_event(log_scratch_space, log_level_info)
-
-    call init_io( context_name, output_mesh_name, modeldb, &
-                  chi_inventory, panel_id_inventory,       &
-                  geometry, topology )
+  if (enable_lbc .and. write_lbc) then
+    call init_output_context( trim(program_name)//lbc_context_suffix, &
+                              lbc_mesh_name, modeldb,                 &
+                              geometry, topology,                     &
+                              lbc_output=.true. )
   end if
 
   !=======================================================================
@@ -278,42 +278,39 @@ end subroutine initialise
 !> @param [in,out] modeldb      The structure that holds model state
 subroutine step( program_name, modeldb )
 
-  use write_field_set_mod,    only: write_field_set
-  use lfric_xios_context_mod, only: lfric_xios_context_type
-
   implicit none
 
   character(*),       intent(in)    :: program_name
   type(modeldb_type), intent(inout) :: modeldb
 
-  type(field_collection_type), pointer :: output_diags
+  logical :: apply_lbc, write_diag, write_lbc, enable_lbc, use_xios_io
 
-  logical :: apply_lbc, write_diag, write_lbc, enable_lbc
-  character(str_def) :: suffix
-
-  nullify(output_diags)
-
-  write_diag = modeldb%config%io%write_diag()
-  enable_lbc = modeldb%config%lbc_demo%enable_lbc()
-  apply_lbc  = modeldb%config%lbc_demo%apply_lbc()
-  write_lbc  = modeldb%config%lbc_demo%write_lbc()
+  use_xios_io = modeldb%config%io%use_xios_io()
+  write_diag  = modeldb%config%io%write_diag()
+  enable_lbc  = modeldb%config%lbc_demo%enable_lbc()
+  apply_lbc   = modeldb%config%lbc_demo%apply_lbc()
+  write_lbc   = modeldb%config%lbc_demo%write_lbc()
 
   if (apply_lbc) then
     ! Update prognostic with LBC fields
     call apply_lbc_fields(modeldb)
   end if
 
-  if (write_diag) then
-    ! Write out output file
-    if (enable_lbc .and. write_lbc) then
-      output_diags => modeldb%fields%get_field_collection('lbc')
-      suffix=':lbc'
-    else
-      output_diags => modeldb%fields%get_field_collection('depository')
-      suffix=''
+  ! Field write behaviours are only set when using XIOS
+  if (use_xios_io) then
+
+    if (write_diag) then
+      call write_output( modeldb,                                &
+                         trim(program_name)//diag_context_suffix, &
+                         'depository', '' )
     end if
 
-    call write_field_set(output_diags, suffix)
+    if (enable_lbc .and. write_lbc) then
+      call write_output( modeldb,                               &
+                         trim(program_name)//lbc_context_suffix, &
+                         'lbc', ':lbc' )
+    end if
+
   end if
 
 end subroutine step
@@ -354,5 +351,123 @@ subroutine finalise( program_name, modeldb )
   call final_fem()
 
 end subroutine finalise
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!> @note THESE COMMENTS WERE ADDED BY AI AND MUST BE REVIEWED FOR CORRECTNESS.
+!!       REMOVE THIS COMMENT AFTER DEVELOPER REVIEW.
+!>
+!> @brief Initialises an output I/O context on the given mesh.
+!> @param[in]     context_name     Unique I/O context identifier
+!> @param[in]     mesh_name        Name of mesh used by the I/O context
+!> @param[in,out] modeldb          Model state holding the I/O contexts
+!> @param[in]     geometry         Mesh geometry configuration enumeration
+!> @param[in]     topology         Mesh topology configuration enumeration
+!> @param[in]     lbc_output       Optional: if true, the output mesh is
+!!                                 written with the LBC UGRID mesh name,
+!!                                 default is false
+subroutine init_output_context( context_name, mesh_name, modeldb, &
+                                geometry, topology, lbc_output )
+
+  implicit none
+
+  character(*),                 intent(in)    :: context_name
+  character(*),                 intent(in)    :: mesh_name
+  type(modeldb_type),           intent(inout) :: modeldb
+  integer(i_def),               intent(in)    :: geometry
+  integer(i_def),               intent(in)    :: topology
+  logical,            optional, intent(in)    :: lbc_output
+
+  logical :: rename_ugrid_mesh
+
+  rename_ugrid_mesh = .false.
+  if (present(lbc_output)) rename_ugrid_mesh = lbc_output
+
+  write(log_scratch_space,'(A)')                     &
+      'Setting up context ' // trim(context_name) // &
+      ' for ' // trim(mesh_name)
+  call log_event(log_scratch_space, log_level_info)
+
+  if (rename_ugrid_mesh) then
+    call init_io( context_name, mesh_name, modeldb,  &
+                  chi_inventory, panel_id_inventory, &
+                  geometry, topology,                &
+                  before_close=set_lbc_ugrid_mesh_name )
+  else
+    call init_io( context_name, mesh_name, modeldb,  &
+                  chi_inventory, panel_id_inventory, &
+                  geometry, topology )
+  end if
+
+end subroutine init_output_context
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!> @note THESE COMMENTS WERE ADDED BY AI AND MUST BE REVIEWED FOR CORRECTNESS.
+!!       REMOVE THIS COMMENT AFTER DEVELOPER REVIEW.
+!>
+!> @brief Renames the UGRID mesh of the current XIOS context's prime mesh.
+!> @details Called before the XIOS context definition is closed. The node,
+!!          edge and face domains of the prime mesh share the UGRID mesh
+!!          name "Mesh2d" by default; this gives the LBC mesh a distinct
+!!          name so it does not clash with the LAM mesh in the same run.
+!> @param[in] config  Application configuration object
+!> @param[in] clock   Model clock
+subroutine set_lbc_ugrid_mesh_name( config, clock )
+
+  use clock_mod,  only: clock_type
+  use config_mod, only: config_type
+  use xios,       only: xios_set_domain_attr
+
+  implicit none
+
+  type(config_type), intent(in) :: config
+  class(clock_type), intent(in) :: clock
+
+  call xios_set_domain_attr( 'node', name=lbc_ugrid_mesh_name, &
+                             dim_i_name=lbc_ugrid_mesh_name )
+  call xios_set_domain_attr( 'edge', name=lbc_ugrid_mesh_name, &
+                             dim_i_name=lbc_ugrid_mesh_name )
+  call xios_set_domain_attr( 'face', name=lbc_ugrid_mesh_name, &
+                             dim_i_name=lbc_ugrid_mesh_name )
+
+end subroutine set_lbc_ugrid_mesh_name
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!> @note THESE COMMENTS WERE ADDED BY AI AND MUST BE REVIEWED FOR CORRECTNESS.
+!!       REMOVE THIS COMMENT AFTER DEVELOPER REVIEW.
+!>
+!> @brief Writes a field collection through the named XIOS context.
+!> @param[in,out] modeldb          Model state holding fields and I/O contexts
+!> @param[in]     context_name     XIOS context to write the fields to
+!> @param[in]     collection_name  Name of field collection to write
+!> @param[in]     id_suffix        Suffix appended to field names to form
+!!                                 XIOS field identifiers
+subroutine write_output( modeldb, context_name, collection_name, id_suffix )
+
+  use lfric_xios_context_mod, only: lfric_xios_context_type
+  use write_field_set_mod,    only: write_field_set
+
+  implicit none
+
+  type(modeldb_type), intent(inout) :: modeldb
+  character(*),       intent(in)    :: context_name
+  character(*),       intent(in)    :: collection_name
+  character(*),       intent(in)    :: id_suffix
+
+  type(lfric_xios_context_type), pointer :: io_context
+  type(field_collection_type),   pointer :: fld_collection
+
+  character(str_def) :: suffix
+
+  ! Field writes are sent to the current XIOS context
+  call modeldb%io_contexts%get_io_context(context_name, io_context)
+  call io_context%set_current()
+
+  fld_collection => modeldb%fields%get_field_collection(collection_name)
+  suffix = id_suffix
+  call write_field_set(fld_collection, suffix)
+
+  nullify(io_context, fld_collection)
+
+end subroutine write_output
 
 end module lbc_demo_driver_mod

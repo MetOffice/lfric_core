@@ -35,28 +35,23 @@
 
 {# EX1A Groups #}
 {% do site_groups.update({
-    "debug_ex1a": [
-        "lbc_demo_default-lbc_ex1a_cce_full-debug-64bit",
-        "lbc_demo_default-lbc_ex1a_gnu_full-debug-64bit",
-        "lbc_demo_default-lbc_ex1a_cce_fast-debug-64bit",
-        "lbc_demo_default-lbc_ex1a_gnu_fast-debug-64bit",
-        "lbc_demo_OutputOnLBC-lbc_ex1a_cce_fast-debug-64bit",
-        "lbc_demo_OutputOnLBC-lbc_ex1a_gnu_fast-debug-64bit",
-    ],
     "lbc_demo_ex1a_developer": [
         "lbc_demo_ex1a_canned",
         "lbc_demo_default-lbc_ex1a_cce_fast-debug-64bit",
         "lbc_demo_default-lbc_ex1a_gnu_fast-debug-64bit",
         "lbc_demo_ConstantLBC-lbc_ex1a_cce_fast-debug-64bit",
         "lbc_demo_ConstantLBC-lbc_ex1a_gnu_fast-debug-64bit",
+        "lbc_demo_OutputOnLBC-lbc_ex1a_cce_fast-debug-64bit",
+        "lbc_demo_OutputOnLBC-lbc_ex1a_gnu_fast-debug-64bit",
         "lbc_demo_IntegerFields-lbc_ex1a_cce_fast-debug-64bit",
         "lbc_demo_IntegerFields-lbc_ex1a_gnu_fast-debug-64bit",
-        "lbc_demo_OutputOnLBC-lbc_1x1P_ex1a_cce_fast-debug-64bit",
-        "lbc_demo_OutputOnLBC-lbc_1x1P_ex1a_gnu_fast-debug-64bit",
-        "lbc_demo_OutputOnLBC-lbc_2x2P_ex1a_cce_fast-debug-64bit",
-        "lbc_demo_OutputOnLBC-lbc_2x2P_ex1a_gnu_fast-debug-64bit",
-        "lbc_demo_OutputOnLBC-lbc_8x2P_ex1a_cce_fast-debug-64bit",
-        "lbc_demo_OutputOnLBC-lbc_8x2P_ex1a_gnu_fast-debug-64bit",
+        "lbc_demo_default-lbc_ex1a_gnu_full-debug-64bit",
+        "lbc_demo_ConstantLBC-lbc_ex1a_cce_full-debug-64bit",
+        "lbc_demo_ConstantLBC-lbc_ex1a_gnu_full-debug-64bit",
+        "lbc_demo_OutputOnLBC-lbc_ex1a_cce_full-debug-64bit",
+        "lbc_demo_OutputOnLBC-lbc_ex1a_gnu_full-debug-64bit",
+        "lbc_demo_IntegerFields-lbc_ex1a_cce_full-debug-64bit",
+        "lbc_demo_IntegerFields-lbc_ex1a_gnu_full-debug-64bit",
     ],
     "lbc_demo_ex1a": [
         "lbc_demo_ex1a_developer"
