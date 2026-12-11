@@ -48,6 +48,15 @@ module lbc_demo_driver_mod
   type(inventory_by_mesh_type) :: chi_inventory
   type(inventory_by_mesh_type) :: panel_id_inventory
 
+  ! I/O context suffixes for diagnostic and LBC output
+  character(*), parameter :: diag_context_suffix = ':diags'
+  character(*), parameter :: lbc_context_suffix  = ':lbcs'
+
+  ! UGRID mesh name for LBC output, distinct from the default "Mesh2d"
+  ! used for the LAM mesh, as XIOS holds UGRID meshes by name for the
+  ! duration of a run
+  character(*), parameter :: lbc_ugrid_mesh_name = 'Mesh2d_lbc'
+
   public initialise, step, finalise
 
 contains

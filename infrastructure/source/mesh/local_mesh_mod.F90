@@ -839,18 +839,43 @@ contains
     self%domain_extents = global_lam_mesh%get_domain_extents()
     self%north_pole     = global_lam_mesh%get_north_pole()
     self%null_island    = global_lam_mesh%get_null_island()
+    self%equatorial_latitude = global_lam_mesh%get_equatorial_latitude()
     self%coord_units_xy = global_lam_mesh%get_coord_units()
 
   else
 
-    self%npanels            = 0_i_def
+    self%npanels            = 1_i_def
     self%ntarget_meshes     = 0_i_def
+    self%domain_extents     = global_lam_mesh%get_domain_extents()
+    self%north_pole         = global_lam_mesh%get_north_pole()
+    self%null_island        = global_lam_mesh%get_null_island()
+    self%equatorial_latitude = global_lam_mesh%get_equatorial_latitude()
     self%n_unique_vertices  = 0_i_def
     self%n_unique_edges     = 0_i_def
     self%num_edge           = 0_i_def
 
-    self%coord_units_xy(:)  = 'N/A'
-    self%constructor_inputs = 'N/A'
+!   self%coord_units_xy(:)  = 'N/A'
+    self%coord_units_xy = global_lam_mesh%get_coord_units()
+!    self%constructor_inputs = 'N/A'
+
+    ! Zero-sized connectivity, coordinate and ownership arrays so that
+    ! an empty local mesh can still be queried and written.
+    allocate( self%global_cell_id(0) )
+    allocate( self%cell_next(self%nedges_per_cell, 0) )
+    allocate( self%vert_on_cell(self%nverts_per_cell, 0) )
+    allocate( self%edge_on_cell(self%nedges_per_cell, 0) )
+    allocate( self%vert_on_cell_gid(self%nverts_per_cell, 0) )
+    allocate( self%edge_on_cell_gid(self%nedges_per_cell, 0) )
+    allocate( self%vert_on_edge(2, 0) )
+    allocate( self%vert_on_edge_gid(2, 0) )
+    allocate( self%vert_coords(3, 0) )
+    allocate( self%cell_coords(3, 0) )
+    allocate( self%vert_cell_owner(0) )
+    allocate( self%edge_cell_owner(0) )
+
+    if ( present(cell_map) ) allocate( cell_map(0) )
+    if ( present(edge_map) ) allocate( edge_map(0) )
+    if ( present(vert_map) ) allocate( vert_map(0) )
 
     deallocate(tmp_lam_lids, tmp_lbc_gids)
 
