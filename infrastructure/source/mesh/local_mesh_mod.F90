@@ -854,8 +854,9 @@ contains
     self%n_unique_edges     = 0_i_def
     self%num_edge           = 0_i_def
 
-    self%coord_units_xy(:)  = 'N/A'
-    self%constructor_inputs = 'N/A'
+!   self%coord_units_xy(:)  = 'N/A'
+    self%coord_units_xy = global_lam_mesh%get_coord_units()
+!    self%constructor_inputs = 'N/A'
 
     ! Zero-sized connectivity, coordinate and ownership arrays so that
     ! an empty local mesh can still be queried and written.

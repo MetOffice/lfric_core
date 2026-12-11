@@ -15,16 +15,13 @@ Run lbc_demo
 
   * Compile the lbc_demo program.
   * From lbc_demo/example:
-
-        mpiexec -n 3 ../bin/lbc_demo configuration.nml
-
-  * Note: If using that run fails, using an xios server may help
-
-        mpiexec -n 3 ../bin/lbc_demo configuration.nml : -n 1 "$(command -v xios_server.exe)"
+    mpiexec -n 3 ../bin/lbc_demo configuration.nml
 
 =================================
 View the ouput
 =================================
-  * A viewing tool is available on this repository
-    ../../../ploterator/ploterator.sh [lbcs_out.nc|diagnostics.nc]
+  * Can use the lfric tools ploterator
+  * Note: The ploterator is under development and may not display all the fields.
+    If there are issues, viewing a field, restart the ploterator and try again.
+    (W2H_fields will not plot).
 

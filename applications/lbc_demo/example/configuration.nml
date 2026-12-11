@@ -46,7 +46,7 @@ write_diag=.true.,
 &lbc_demo
 enable_lbc = .true.,
 apply_lbc  = .true.,
-write_lbc  = .true.,
+write_lbc  = .false.,
 read_lbc   = .false.,
 lbc_source = 'analytic',
 set_lbc    = 'quadrant',

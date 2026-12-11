@@ -1676,13 +1676,6 @@ subroutine read_mesh( self,                                              &
 
   end if ! self%nmesh_targets > 0
 
-
-  ! Coordinate units
-  if (self%mesh_is_empty) then
-    coord_units_x = 'N/A'
-    coord_units_y = 'N/A'
-  else
-
   cmess = 'Getting x-coord units for mesh "'//trim(mesh_name)//'"'
   ierr  = nf90_get_att( self%ncid, self%mesh_node_x_id, "units", coord_units_x )
   call check_err(ierr, routine, cmess)
@@ -1691,6 +1684,8 @@ subroutine read_mesh( self,                                              &
   ierr  = nf90_get_att( self%ncid, self%mesh_node_y_id, "units", coord_units_y )
   call check_err(ierr, routine, cmess)
 
+  ! Coordinate units
+  if (.not. self%mesh_is_empty) then
 
   ! Node coordinates
   cmess = 'Getting node x coords for mesh "'//trim(mesh_name)//'"'
