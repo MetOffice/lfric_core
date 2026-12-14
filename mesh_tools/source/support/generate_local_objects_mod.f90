@@ -193,24 +193,21 @@ subroutine generate_local_objects( config,                &
 
     ! The partition is determined by the parent LAM and so may
     ! occur over a location where there are no corresponding LBC
-    ! cells. Only add to collection if the partition contains LBC
-    ! cells.
+    ! cells. In this case the local mesh object will be an empty mesh.
     !
-    ! Note: This may be moved later but test here for now
-    ! Add the cell LBC-LAM map to the local mesh. Done here as
-    ! when initialised from within the local mesh object the map
-    ! appears to go out of scope. Should be investigated at later
-    ! date.
     local_id = local_mesh_bank%add_new_local_mesh(local_lbc_mesh)
-    source_local_mesh_ptr => local_mesh_bank%get_local_mesh(local_id)
 
-    if ( local_lbc_mesh%get_last_edge_cell() > 0 ) then
+    if (local_lbc_mesh%get_last_edge_cell() > 0) then
+
+      source_local_mesh_ptr => local_mesh_bank%get_local_mesh(local_id)
+
       if (allocated(cell_map)) deallocate(cell_map)
       allocate(cell_map (1,1,source_local_mesh_ptr%get_last_edge_cell()))
       cell_map = reshape( cell_lbc_lam_map, &
                           [1,1,source_local_mesh_ptr%get_last_edge_cell()] )
       local_mesh_maps_ptr => source_local_mesh_ptr%get_mesh_maps()
       call local_mesh_maps_ptr%add_local_mesh_map(1,2,cell_map)
+
     end if
 
   end if  ! lbc_parent_name

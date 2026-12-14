@@ -48,15 +48,6 @@ module lbc_demo_driver_mod
   type(inventory_by_mesh_type) :: chi_inventory
   type(inventory_by_mesh_type) :: panel_id_inventory
 
-  ! I/O context suffixes for diagnostic and LBC output
-  character(*), parameter :: diag_context_suffix = ':diags'
-  character(*), parameter :: lbc_context_suffix  = ':lbcs'
-
-  ! UGRID mesh name for LBC output, distinct from the default "Mesh2d"
-  ! used for the LAM mesh, as XIOS holds UGRID meshes by name for the
-  ! duration of a run
-  character(*), parameter :: lbc_ugrid_mesh_name = 'Mesh2d_lbc'
-
   public initialise, step, finalise
 
 contains
@@ -75,9 +66,6 @@ subroutine initialise( program_name, modeldb)
   character(*),         intent(in)    :: program_name
   type(modeldb_type),   intent(inout) :: modeldb
 
-  ! Coordinate fields
-  type(field_type), pointer :: chi(:)
-  type(field_type), pointer :: panel_id
   type(mesh_type),  pointer :: mesh
 
   character(str_def), allocatable :: base_mesh_names(:)
@@ -276,7 +264,6 @@ subroutine initialise( program_name, modeldb)
     call init_lbc_fields( mesh, chi_inventory, modeldb )
   end if
 
-  nullify(mesh, chi, panel_id)
   deallocate(base_mesh_names)
 
 end subroutine initialise

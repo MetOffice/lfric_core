@@ -825,38 +825,30 @@ contains
   self%num_cells_in_layer = self%last_edge_cell
   self%last_ghost_cell    = self%last_edge_cell
 
+  self%equatorial_latitude  = global_lam_mesh%get_equatorial_latitude()
+
+  self%domain_extents = global_lam_mesh%get_domain_extents()
+  self%north_pole     = global_lam_mesh%get_north_pole()
+  self%null_island    = global_lam_mesh%get_null_island()
+  self%coord_units_xy = global_lam_mesh%get_coord_units()
+  self%npanels        = 1_i_def
+
   if ( self%last_edge_cell > 0_i_def ) then
 
-    self%npanels            = 1_i_def
-    self%ntarget_meshes     = 1_i_def
+    self%ntarget_meshes = 1_i_def
 
-     if ( allocated(self%target_mesh_names) ) then
+    if ( allocated(self%target_mesh_names) ) then
       deallocate(self%target_mesh_names)
     end if
     allocate(self%target_mesh_names(1))
     self%target_mesh_names(1) = global_lam_mesh%get_mesh_name()
 
-    self%domain_extents = global_lam_mesh%get_domain_extents()
-    self%north_pole     = global_lam_mesh%get_north_pole()
-    self%null_island    = global_lam_mesh%get_null_island()
-    self%equatorial_latitude = global_lam_mesh%get_equatorial_latitude()
-    self%coord_units_xy = global_lam_mesh%get_coord_units()
-
   else
 
-    self%npanels            = 1_i_def
     self%ntarget_meshes     = 0_i_def
-    self%domain_extents     = global_lam_mesh%get_domain_extents()
-    self%north_pole         = global_lam_mesh%get_north_pole()
-    self%null_island        = global_lam_mesh%get_null_island()
-    self%equatorial_latitude = global_lam_mesh%get_equatorial_latitude()
     self%n_unique_vertices  = 0_i_def
     self%n_unique_edges     = 0_i_def
     self%num_edge           = 0_i_def
-
-!   self%coord_units_xy(:)  = 'N/A'
-    self%coord_units_xy = global_lam_mesh%get_coord_units()
-!    self%constructor_inputs = 'N/A'
 
     ! Zero-sized connectivity, coordinate and ownership arrays so that
     ! an empty local mesh can still be queried and written.

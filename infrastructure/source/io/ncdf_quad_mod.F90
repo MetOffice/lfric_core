@@ -335,9 +335,6 @@ end subroutine file_new
 !>  @details Sets dimension lengths in the NetCDF file, and sets the associated
 !>           dimension ids in the NetCDF file object. The dimension lengths are
 !>           used for sizes of other arrays within the NetCDF file.
-!>           The dimensions common to all meshes are defined by
-!>           define_common_dimensions; the node, edge and face dimensions,
-!>           which only exist for non-empty meshes, are added here.
 !-------------------------------------------------------------------------------
 subroutine define_dimensions(self)
 
@@ -347,11 +344,12 @@ subroutine define_dimensions(self)
   class(ncdf_quad_type), intent(inout) :: self
 
   ! Internal variables
-  integer(i_def) :: ierr
-
   character(*), parameter :: routine = 'define_dimensions'
+
   character(str_long) :: cmess
   character(str_long) :: dim_name
+
+  integer(i_def) :: ierr
 
   call define_common_dimensions(self)
 
@@ -383,9 +381,6 @@ end subroutine define_dimensions
 !>  @details Tells NetCDF what variables are going to be in the file.
 !>           Array lengths are specified via the pre-existing NetCDF dimension
 !>           IDs, which were obtained elsewhere in this module.
-!>           The variables common to all meshes are defined by
-!>           define_common_variables; the coordinate, connectivity and
-!>           partition variables of non-empty meshes are added here.
 !-------------------------------------------------------------------------------
 subroutine define_variables(self)
 
@@ -395,7 +390,7 @@ subroutine define_variables(self)
   class(ncdf_quad_type), intent(inout) :: self
 
   ! Internal variables
-  integer(i_def) :: ierr
+  character(*), parameter :: routine = 'define_variables'
 
   ! Variable shapes
   integer(i_def) :: mesh_face_nodes_dims(MESH_FACE_NODES_RANK)
@@ -415,9 +410,10 @@ subroutine define_variables(self)
   integer(i_def) :: global_face_nodes_dims(MESH_FACE_NODES_RANK)
   integer(i_def) :: global_face_edges_dims(MESH_FACE_EDGES_RANK)
 
-  character(*), parameter :: routine = 'define_variables'
   character(str_long) :: cmess
   character(str_long) :: var_name
+
+  integer(i_def) :: ierr
 
   call define_common_variables(self)
 
@@ -430,7 +426,6 @@ subroutine define_variables(self)
                        self%mesh_face_nodes_id )
   call check_err(ierr, routine, cmess)
 
-
   mesh_face_edges_dims(1) = self%four_dim_id
   mesh_face_edges_dims(2) = self%nmesh_faces_dim_id
   var_name = trim(self%mesh_name)//'_face_edges'
@@ -439,7 +434,6 @@ subroutine define_variables(self)
                        nf90_int, mesh_face_edges_dims, &
                        self%mesh_face_edges_id )
   call check_err(ierr, routine, cmess)
-
 
   mesh_face_links_dims(1) = self%four_dim_id
   mesh_face_links_dims(2) = self%nmesh_faces_dim_id
@@ -450,7 +444,6 @@ subroutine define_variables(self)
                        self%mesh_face_links_id )
   call check_err(ierr, routine, cmess)
 
-
   mesh_edge_nodes_dims(1) = self%two_dim_id
   mesh_edge_nodes_dims(2) = self%nmesh_edges_dim_id
   var_name = trim(self%mesh_name)//'_edge_nodes'
@@ -460,7 +453,6 @@ subroutine define_variables(self)
                        self%mesh_edge_nodes_id )
   call check_err(ierr, routine, cmess)
 
-
   mesh_node_x_dims(1) = self%nmesh_nodes_dim_id
   var_name = trim(self%mesh_name)//'_node_x'
   cmess = 'Defining '//trim(var_name)
@@ -468,7 +460,6 @@ subroutine define_variables(self)
                        nf90_double, mesh_node_x_dims,  &
                        self%mesh_node_x_id )
   call check_err(ierr, routine, cmess)
-
 
   mesh_node_y_dims(1) = self%nmesh_nodes_dim_id
   var_name = trim(self%mesh_name)//'_node_y'
@@ -478,7 +469,6 @@ subroutine define_variables(self)
                        self%mesh_node_y_id )
   call check_err(ierr, routine, cmess)
 
-
   mesh_face_x_dims(1) = self%nmesh_faces_dim_id
   var_name = trim(self%mesh_name)//'_face_x'
   cmess = 'Defining '//trim(var_name)
@@ -487,7 +477,6 @@ subroutine define_variables(self)
                        self%mesh_face_x_id )
   call check_err(ierr, routine, cmess)
 
-
   mesh_face_y_dims(1) = self%nmesh_faces_dim_id
   var_name = trim(self%mesh_name)//'_face_y'
   cmess = 'Defining '//trim(var_name)
@@ -495,7 +484,6 @@ subroutine define_variables(self)
                        nf90_double, mesh_face_y_dims,  &
                        self%mesh_face_y_id )
   call check_err(ierr, routine, cmess)
-
 
   ! Define partition variables if this a local mesh
   if ( self%mesh_extents == LOCAL_MESH_FLAG ) then
@@ -509,7 +497,6 @@ subroutine define_variables(self)
                          self%node_cell_owner_id )
     call check_err(ierr, routine, cmess)
 
-
     ! Edge cell owners
     local_edge_cell_owner_dims(1) = self%nmesh_edges_dim_id
     var_name = trim(self%mesh_name)//'_edge_cell_owner'
@@ -518,7 +505,6 @@ subroutine define_variables(self)
                          nf90_int, local_edge_cell_owner_dims, &
                          self%edge_cell_owner_id )
     call check_err(ierr, routine, cmess)
-
 
     ! Inner layers
     if (self%inner_depth > 0) then
@@ -531,7 +517,6 @@ subroutine define_variables(self)
                            self%num_inner_id )
       call check_err(ierr, routine, cmess)
 
-
       var_name = trim(self%mesh_name)//'_last_inner_cell'
       cmess = 'Defining '//trim(var_name)
       ierr = nf90_def_var( self%ncid, trim(var_name),  &
@@ -539,7 +524,6 @@ subroutine define_variables(self)
                            self%last_inner_cell_id )
       call check_err(ierr, routine, cmess)
     end if
-
 
     ! Halo layers
     if (self%halo_depth > 0) then
@@ -552,7 +536,6 @@ subroutine define_variables(self)
                            self%num_halo_id )
       call check_err(ierr, routine, cmess)
 
-
       var_name = trim(self%mesh_name)//'_last_halo_cell'
       cmess = 'Defining '//trim(var_name)
       ierr = nf90_def_var( self%ncid, trim(var_name),  &
@@ -560,7 +543,6 @@ subroutine define_variables(self)
                            self%last_halo_cell_id )
       call check_err(ierr, routine, cmess)
     end if
-
 
     ! Global cells which this local mesh maps to.
     global_cell_dims(1) = self%nmesh_faces_dim_id
@@ -579,7 +561,6 @@ subroutine define_variables(self)
                          nf90_int, global_face_nodes_dims, &
                          self%global_face_node_id )
     call check_err(ierr, routine, cmess)
-
 
     ! Global ids of edges on local cells
     global_face_edges_dims = [self%four_dim_id, self%nmesh_faces_dim_id]
@@ -600,10 +581,6 @@ end subroutine define_variables
 !>  @details Adds additional information to NetCDF variables that should have
 !>           already been defined elsewhere in this module.  Attributes include
 !>           variable names and descriptions.
-!>           The attributes common to all meshes are assigned by
-!>           assign_common_attributes. The attributes of the coordinate and
-!>           connectivity variables of non-empty meshes, and the attributes
-!>           that reference them, are added here.
 !-------------------------------------------------------------------------------
 subroutine assign_attributes(self)
 
@@ -613,8 +590,7 @@ subroutine assign_attributes(self)
   class(ncdf_quad_type), intent(in) :: self
 
   ! Internal variables
-  integer(i_def) :: ierr
-  integer(i_def) :: id
+  character(*), parameter :: routine = 'assign_attributes'
 
   character(str_def)  :: std_x_name
   character(str_def)  :: std_y_name
@@ -623,17 +599,19 @@ subroutine assign_attributes(self)
   character(str_def)  :: coord_units_x
   character(str_def)  :: coord_units_y
 
-  character(*), parameter :: routine = 'assign_attributes'
   character(str_long) :: cmess
   character(str_long) :: attname
 
   character(nf90_max_name) :: var_name
   character(nf90_max_name) :: var_value
 
+  integer(i_def) :: ierr
+  integer(i_def) :: id
+
   call assign_common_attributes(self)
 
   !===================================================================
-  ! 1.1 Add references to the coordinate and connectivity variables
+  ! Add references to coordinate/connectivity variables
   !===================================================================
   id = self%mesh_id
   ierr = nf90_inquire_variable( ncid=self%ncid, varid=id, name=var_name )
@@ -684,8 +662,9 @@ subroutine assign_attributes(self)
                        trim(self%mesh_name)//'_face_links' )
   call check_err(ierr, routine, cmess)
 
+
   !===================================================================
-  ! 2.0 Add attributes for mesh face nodes variable
+  ! Add attributes for mesh face-nodes variable
   !===================================================================
   id = self%mesh_face_nodes_id
   ierr = nf90_inquire_variable( ncid=self%ncid, varid=id, name=var_name )
@@ -715,7 +694,7 @@ subroutine assign_attributes(self)
 
 
   !===================================================================
-  ! 3.0 Add attributes for mesh edge nodes variable
+  ! Add attributes for mesh edge-nodes variable
   !===================================================================
   id = self%mesh_edge_nodes_id
   ierr = nf90_inquire_variable( ncid=self%ncid, varid=id, name=var_name )
@@ -744,7 +723,7 @@ subroutine assign_attributes(self)
 
 
   !===================================================================
-  ! 4.0 Add attributes for mesh face edges variable
+  ! Add attributes for mesh face-edges variable
   !===================================================================
   id = self%mesh_face_edges_id
   ierr = nf90_inquire_variable( ncid=self%ncid, varid=id, name=var_name )
@@ -773,7 +752,7 @@ subroutine assign_attributes(self)
 
 
   !===================================================================
-  ! 5.0 Add attributes for mesh face links variable
+  ! Add attributes for mesh face-links variable
   !===================================================================
   id   = self%mesh_face_links_id
   ierr = nf90_inquire_variable( ncid=self%ncid, varid=id, name=var_name )
@@ -807,7 +786,7 @@ subroutine assign_attributes(self)
   call check_err(ierr, routine, cmess)
 
   !===================================================================
-  ! 6.0 Add attributes for mesh node coordinate variables
+  ! Add attributes for mesh node coordinate variables
   !===================================================================
   select case (trim(self%coord_sys))
   case ('ll')
@@ -825,6 +804,7 @@ subroutine assign_attributes(self)
 
   coord_units_x = self%coord_units_x
   coord_units_y = self%coord_units_y
+
 
   id   = self%mesh_node_x_id
   ierr = nf90_inquire_variable( ncid=self%ncid, varid=id, name=var_name )
@@ -848,7 +828,6 @@ subroutine assign_attributes(self)
             '" to variable "'//trim(var_name)//'"'
   ierr = nf90_put_att( self%ncid, id, trim(attname), coord_units_x )
   call check_err(ierr, routine, cmess)
-
 
 
   id = self%mesh_node_y_id
@@ -876,7 +855,7 @@ subroutine assign_attributes(self)
 
 
   !===================================================================
-  ! 7.0 Add attributes for mesh face coordinate variables
+  ! Add attributes for mesh face coordinate variables
   !===================================================================
   select case (trim(self%coord_sys))
   case ('ll')
@@ -915,7 +894,6 @@ subroutine assign_attributes(self)
   call check_err(ierr, routine, cmess)
 
 
-
   id = self%mesh_face_y_id
   ierr = nf90_inquire_variable( ncid=self%ncid, varid=id, name=var_name )
   write(cmess,'(A,I0)') 'Inquiring name of variable, id:',id
@@ -940,8 +918,7 @@ subroutine assign_attributes(self)
   call check_err(ierr, routine, cmess)
 
   !===================================================================
-  ! 9.3 Add references to the local mesh partition and global id
-  !     variables
+  ! Add references to the local mesh partition and global id variables
   !===================================================================
   if ( self%mesh_extents == LOCAL_MESH_FLAG ) then
 
@@ -1079,7 +1056,6 @@ subroutine inquire_ids(self, mesh_name)
   end if
 
   !---------------------------------------------------------------
-
   ! A mesh with no cells has no node, edge or face dimensions in the file.
   ierr = nf90_inq_dimid( self%ncid, 'n'//trim(mesh_name)//'_face', &
                          self%nmesh_faces_dim_id )
@@ -1087,79 +1063,79 @@ subroutine inquire_ids(self, mesh_name)
 
   if (.not. self%mesh_is_empty) then
 
-  ! Numbers of entities
-  dim_name = 'n'//trim(mesh_name)//'_node'
-  cmess = 'Getting id for '//trim(dim_name)
-  ierr = nf90_inq_dimid( self%ncid, trim(dim_name), &
-                         self%nmesh_nodes_dim_id )
-  call check_err(ierr, routine, cmess)
+    ! Numbers of entities
+    dim_name = 'n'//trim(mesh_name)//'_node'
+    cmess = 'Getting id for '//trim(dim_name)
+    ierr = nf90_inq_dimid( self%ncid, trim(dim_name), &
+                           self%nmesh_nodes_dim_id )
+    call check_err(ierr, routine, cmess)
 
-  dim_name = 'n'//trim(mesh_name)//'_edge'
-  cmess = 'Getting id for '//trim(dim_name)
-  ierr = nf90_inq_dimid( self%ncid, trim(dim_name), &
+    dim_name = 'n'//trim(mesh_name)//'_edge'
+    cmess = 'Getting id for '//trim(dim_name)
+    ierr = nf90_inq_dimid( self%ncid, trim(dim_name), &
                         self%nmesh_edges_dim_id )
-  call check_err(ierr, routine, cmess)
+    call check_err(ierr, routine, cmess)
 
-  dim_name = 'n'//trim(mesh_name)//'_face'
-  cmess = 'Getting id for '//trim(dim_name)
-  ierr = nf90_inq_dimid( self%ncid, trim(dim_name), &
+    dim_name = 'n'//trim(mesh_name)//'_face'
+    cmess = 'Getting id for '//trim(dim_name)
+    ierr = nf90_inq_dimid( self%ncid, trim(dim_name), &
                          self%nmesh_faces_dim_id )
-  call check_err(ierr, routine, cmess)
+    call check_err(ierr, routine, cmess)
 
 
-  ! Node coordinates
-  var_name = trim(mesh_name)//'_node_x'
-  cmess = 'Getting id for '//trim(var_name)
-  ierr = nf90_inq_varid( self%ncid, trim(var_name), &
-                         self%mesh_node_x_id )
-  call check_err(ierr, routine, cmess)
+    ! Node coordinates
+    var_name = trim(mesh_name)//'_node_x'
+    cmess = 'Getting id for '//trim(var_name)
+    ierr = nf90_inq_varid( self%ncid, trim(var_name), &
+                           self%mesh_node_x_id )
+    call check_err(ierr, routine, cmess)
 
-  var_name = trim(mesh_name)//'_node_y'
-  cmess = 'Getting id for '//trim(var_name)
-  ierr = nf90_inq_varid( self%ncid, trim(var_name), &
-                         self%mesh_node_y_id )
-  call check_err(ierr, routine, cmess)
+    var_name = trim(mesh_name)//'_node_y'
+    cmess = 'Getting id for '//trim(var_name)
+    ierr = nf90_inq_varid( self%ncid, trim(var_name), &
+                           self%mesh_node_y_id )
+    call check_err(ierr, routine, cmess)
 
-  ! Face coordinates
-  var_name = trim(mesh_name)//'_face_x'
-  cmess = 'Getting id for '//trim(var_name)
-  ierr = nf90_inq_varid( self%ncid, trim(var_name), &
-                         self%mesh_face_x_id )
-  call check_err(ierr, routine, cmess)
+    ! Face coordinates
+    var_name = trim(mesh_name)//'_face_x'
+    cmess = 'Getting id for '//trim(var_name)
+    ierr = nf90_inq_varid( self%ncid, trim(var_name), &
+                           self%mesh_face_x_id )
+    call check_err(ierr, routine, cmess)
 
-  var_name = trim(mesh_name)//'_face_y'
-  cmess = 'Getting id for '//trim(var_name)
-  ierr = nf90_inq_varid( self%ncid, trim(var_name), &
-                         self%mesh_face_y_id )
-  call check_err(ierr, routine, cmess)
+    var_name = trim(mesh_name)//'_face_y'
+    cmess = 'Getting id for '//trim(var_name)
+    ierr = nf90_inq_varid( self%ncid, trim(var_name), &
+                           self%mesh_face_y_id )
+    call check_err(ierr, routine, cmess)
 
-  ! Face node connectivity
-  var_name = trim(mesh_name)//'_face_nodes'
-  cmess = 'Getting id for '//trim(var_name)
-  ierr = nf90_inq_varid( self%ncid, trim(var_name), &
-                         self%mesh_face_nodes_id )
-  call check_err(ierr, routine, cmess)
+    ! Face node connectivity
+    var_name = trim(mesh_name)//'_face_nodes'
+    cmess = 'Getting id for '//trim(var_name)
+    ierr = nf90_inq_varid( self%ncid, trim(var_name), &
+                           self%mesh_face_nodes_id )
+    call check_err(ierr, routine, cmess)
 
-  ! Face edge connectivity
-  var_name = trim(mesh_name)//'_face_edges'
-  cmess = 'Getting id for '//trim(var_name)
-  ierr = nf90_inq_varid( self%ncid, trim(var_name), &
-                         self%mesh_face_edges_id )
-  call check_err(ierr, routine, cmess)
+    ! Face edge connectivity
+    var_name = trim(mesh_name)//'_face_edges'
+    cmess = 'Getting id for '//trim(var_name)
+    ierr = nf90_inq_varid( self%ncid, trim(var_name), &
+                           self%mesh_face_edges_id )
+    call check_err(ierr, routine, cmess)
 
-  ! Face face connectivity
-  var_name = trim(mesh_name)//'_face_links'
-  cmess = 'Getting id for '//trim(var_name)
-  ierr = nf90_inq_varid( self%ncid, trim(var_name), &
-                         self%mesh_face_links_id )
-  call check_err(ierr, routine, cmess)
+    ! Face face connectivity
+    var_name = trim(mesh_name)//'_face_links'
+    cmess = 'Getting id for '//trim(var_name)
+    ierr = nf90_inq_varid( self%ncid, trim(var_name), &
+                           self%mesh_face_links_id )
+    call check_err(ierr, routine, cmess)
 
-  ! Edge node connectivity
-  var_name = trim(mesh_name)//'_edge_nodes'
-  cmess = 'Getting id for '//trim(var_name)
-  ierr = nf90_inq_varid( self%ncid, trim(var_name), &
-                         self%mesh_edge_nodes_id )
-  call check_err( ierr, routine, cmess )
+    ! Edge node connectivity
+    var_name = trim(mesh_name)//'_edge_nodes'
+    cmess = 'Getting id for '//trim(var_name)
+    ierr = nf90_inq_varid( self%ncid, trim(var_name), &
+                           self%mesh_edge_nodes_id )
+    call check_err( ierr, routine, cmess )
 
   end if ! .not. mesh_is_empty
 
@@ -1510,29 +1486,29 @@ subroutine read_mesh( self,                                              &
   implicit none
 
   ! Arguments
-  class(ncdf_quad_type), intent(inout) :: self
+  class(ncdf_quad_type),  intent(inout) :: self
 
-  character(str_def), intent(in)  :: mesh_name
-  character(str_def), intent(out) :: geometry
-  character(str_def), intent(out) :: coord_sys
-  real(r_def),        intent(out) :: north_pole(2)
-  real(r_def),        intent(out) :: null_island(2)
-  real(r_def),        intent(out) :: equatorial_latitude
-  real(r_def),        intent(out) :: node_coordinates(:,:)
-  real(r_def),        intent(out) :: face_coordinates(:,:)
-  character(str_def), intent(out) :: coord_units_x
-  character(str_def), intent(out) :: coord_units_y
-  integer(i_def),     intent(out) :: void_cell
-  integer(i_def),     intent(out) :: face_node_connectivity(:,:)
-  integer(i_def),     intent(out) :: face_edge_connectivity(:,:)
-  integer(i_def),     intent(out) :: face_face_connectivity(:,:)
-  integer(i_def),     intent(out) :: edge_node_connectivity(:,:)
+  character(str_def),  intent(in)  :: mesh_name
+  character(str_def),  intent(out) :: geometry
+  character(str_def),  intent(out) :: coord_sys
+  real(r_def),         intent(out) :: north_pole(2)
+  real(r_def),         intent(out) :: null_island(2)
+  real(r_def),         intent(out) :: equatorial_latitude
+  real(r_def),         intent(out) :: node_coordinates(:,:)
+  real(r_def),         intent(out) :: face_coordinates(:,:)
+  character(str_def),  intent(out) :: coord_units_x
+  character(str_def),  intent(out) :: coord_units_y
+  integer(i_def),      intent(out) :: void_cell
+  integer(i_def),      intent(out) :: face_node_connectivity(:,:)
+  integer(i_def),      intent(out) :: face_edge_connectivity(:,:)
+  integer(i_def),      intent(out) :: face_face_connectivity(:,:)
+  integer(i_def),      intent(out) :: edge_node_connectivity(:,:)
 
-  character(str_def), intent(out) :: topology
-  logical(l_def),     intent(out) :: periodic_xy(2)
-  real(r_def),        intent(out) :: domain_extents(2,4)
-  integer(i_def),     intent(out) :: npanels
-  integer(i_def),     intent(out) :: rim_depth
+  character(str_def),  intent(out) :: topology
+  logical(l_def),      intent(out) :: periodic_xy(2)
+  real(r_def),         intent(out) :: domain_extents(2,4)
+  integer(i_def),      intent(out) :: npanels
+  integer(i_def),      intent(out) :: rim_depth
 
   character(str_longlong), intent(out) :: constructor_inputs
 
@@ -1676,6 +1652,8 @@ subroutine read_mesh( self,                                              &
 
   end if ! self%nmesh_targets > 0
 
+  ! Coordinate units
+  ! Set even if an empty mesh as coordinate attributes will take the same units
   cmess = 'Getting x-coord units for mesh "'//trim(mesh_name)//'"'
   ierr  = nf90_get_att( self%ncid, self%mesh_node_x_id, "units", coord_units_x )
   call check_err(ierr, routine, cmess)
@@ -1684,75 +1662,71 @@ subroutine read_mesh( self,                                              &
   ierr  = nf90_get_att( self%ncid, self%mesh_node_y_id, "units", coord_units_y )
   call check_err(ierr, routine, cmess)
 
-  ! Coordinate units
   if (.not. self%mesh_is_empty) then
 
-  ! Node coordinates
-  cmess = 'Getting node x coords for mesh "'//trim(mesh_name)//'"'
-  ierr  = nf90_get_var( self%ncid, self%mesh_node_x_id, &
-                        node_coordinates_ncdf(1,:))
-  call check_err(ierr, routine, cmess)
+    ! Node coordinates
+    cmess = 'Getting node x coords for mesh "'//trim(mesh_name)//'"'
+    ierr  = nf90_get_var( self%ncid, self%mesh_node_x_id, &
+                          node_coordinates_ncdf(1,:))
+    call check_err(ierr, routine, cmess)
 
-  cmess = 'Getting node y coords for mesh "'//trim(mesh_name)//'"'
-  ierr  = nf90_get_var( self%ncid, self%mesh_node_y_id, &
-                        node_coordinates_ncdf(2,:))
-  call check_err(ierr, routine, cmess)
-
-
-  ! Face coordinates
-  cmess = 'Getting face x coords for mesh "'//trim(mesh_name)//'"'
-  ierr  = nf90_get_var( self%ncid, self%mesh_face_x_id, &
-                        face_coordinates_ncdf(1,:))
-  call check_err(ierr, routine, cmess)
-
-  cmess = 'Getting face y coords for mesh "'//trim(mesh_name)//'"'
-  ierr  = nf90_get_var( self%ncid, self%mesh_face_y_id, &
-                        face_coordinates_ncdf(2,:))
-  call check_err(ierr, routine, cmess)
+    cmess = 'Getting node y coords for mesh "'//trim(mesh_name)//'"'
+    ierr  = nf90_get_var( self%ncid, self%mesh_node_y_id, &
+                          node_coordinates_ncdf(2,:))
+    call check_err(ierr, routine, cmess)
 
 
-  ! Face-Node connectivity
-  cmess = 'Getting face-node connectivity for mesh "'//trim(mesh_name)//'"'
-  ierr  = nf90_get_var( self%ncid, self%mesh_face_nodes_id, &
-                        face_node_connectivity(:,:) )
-  call check_err(ierr, routine, cmess)
+    ! Face coordinates
+    cmess = 'Getting face x coords for mesh "'//trim(mesh_name)//'"'
+    ierr  = nf90_get_var( self%ncid, self%mesh_face_x_id, &
+                          face_coordinates_ncdf(1,:))
+    call check_err(ierr, routine, cmess)
+
+    cmess = 'Getting face y coords for mesh "'//trim(mesh_name)//'"'
+    ierr  = nf90_get_var( self%ncid, self%mesh_face_y_id, &
+                          face_coordinates_ncdf(2,:))
+    call check_err(ierr, routine, cmess)
 
 
-  ! Face-Edge connectivity
-  cmess = 'Getting face-edge connectivity for mesh "'//trim(mesh_name)//'"'
-  ierr  = nf90_get_var( self%ncid, self%mesh_face_edges_id, &
-                        face_edge_connectivity(:,:) )
-  call check_err(ierr, routine, cmess)
+    ! Face-Node connectivity
+    cmess = 'Getting face-node connectivity for mesh "'//trim(mesh_name)//'"'
+    ierr  = nf90_get_var( self%ncid, self%mesh_face_nodes_id, &
+                          face_node_connectivity(:,:) )
+    call check_err(ierr, routine, cmess)
 
 
-  ! Face-Face connectivity
-  cmess = 'Getting face-face connectivity for mesh "'//trim(mesh_name)//'"'
-  ierr  = nf90_get_var( self%ncid, self%mesh_face_links_id, &
-                        face_face_connectivity(:,:))
-  call check_err(ierr, routine, cmess)
-
-  attname = '_FillValue'
-  cmess = 'Getting _FillValue for mesh "'//trim(mesh_name)//'" cell-cell connectivity'
-  ierr  = nf90_inquire_attribute(self%ncid, self%mesh_face_links_id, trim(attname))
-  call check_err(ierr, routine, cmess)
-  if (ierr == NF90_NOERR) then
-    ierr = nf90_get_att(self%ncid, self%mesh_face_links_id, trim(attname), self%void_cell)
-    void_cell = self%void_cell
-  end if
+    ! Face-Edge connectivity
+    cmess = 'Getting face-edge connectivity for mesh "'//trim(mesh_name)//'"'
+    ierr  = nf90_get_var( self%ncid, self%mesh_face_edges_id, &
+                          face_edge_connectivity(:,:) )
+    call check_err(ierr, routine, cmess)
 
 
-  ! Edge-Node connectivity
-  cmess = 'Getting edge-node connectivity for mesh "'//trim(mesh_name)//'"'
-  ierr  = nf90_get_var( self%ncid, self%mesh_edge_nodes_id, &
-                        edge_node_connectivity(:,:) )
-  call check_err(ierr, routine, cmess)
+    ! Face-Face connectivity
+    cmess = 'Getting face-face connectivity for mesh "'//trim(mesh_name)//'"'
+    ierr  = nf90_get_var( self%ncid, self%mesh_face_links_id, &
+                          face_face_connectivity(:,:))
+    call check_err(ierr, routine, cmess)
+
+    attname = '_FillValue'
+    cmess = 'Getting _FillValue for mesh "'//trim(mesh_name)//'" cell-cell connectivity'
+    ierr  = nf90_inquire_attribute(self%ncid, self%mesh_face_links_id, trim(attname))
+    call check_err(ierr, routine, cmess)
+    if (ierr == NF90_NOERR) then
+      ierr = nf90_get_att(self%ncid, self%mesh_face_links_id, trim(attname), self%void_cell)
+      void_cell = self%void_cell
+    end if
+
+
+    ! Edge-Node connectivity
+    cmess = 'Getting edge-node connectivity for mesh "'//trim(mesh_name)//'"'
+    ierr  = nf90_get_var( self%ncid, self%mesh_edge_nodes_id, &
+                          edge_node_connectivity(:,:) )
+    call check_err(ierr, routine, cmess)
 
   end if ! .not. mesh_is_empty
 
-  ! Only present for spherical lon-lat domains,
-  ! (geometry=spherical, coord_sys=ll)
-  if ( trim(coord_sys) == 'll' .and. &
-       trim(geometry)  == 'spherical' ) then
+  if ( trim(coord_sys) == 'll' .and. trim(geometry)  == 'spherical' ) then
 
     attname = 'north_pole'
     cmess = 'Getting North Pole for mesh "'//trim(mesh_name)//'"'
@@ -1848,7 +1822,7 @@ subroutine read_mesh( self,                                              &
                          self%max_stencil_depth )
     if (ierr == NF90_NOERR) max_stencil_depth = self%max_stencil_depth
 
-    ! An empty mesh has no layers, whatever depths were recorded.
+    ! An empty mesh has no partition halos.
     if (self%mesh_is_empty) then
       self%inner_depth = 0
       self%halo_depth  = 0
@@ -1883,47 +1857,47 @@ subroutine read_mesh( self,                                              &
       allocate( num_halo(0),  last_halo_cell(0) )
     else
 
-    ierr = nf90_get_var( self%ncid,               &
-                         self%node_cell_owner_id, &
-                         self%node_cell_owner(:) )
-    if (ierr == NF90_NOERR) then
-      allocate(node_cell_owner, source=self%node_cell_owner)
-    end if
+      ierr = nf90_get_var( self%ncid,               &
+                           self%node_cell_owner_id, &
+                           self%node_cell_owner(:) )
+      if (ierr == NF90_NOERR) then
+        allocate(node_cell_owner, source=self%node_cell_owner)
+      end if
 
-    ierr = nf90_get_var( self%ncid,               &
-                         self%edge_cell_owner_id, &
-                         self%edge_cell_owner(:) )
-    if (ierr == NF90_NOERR) then
-      allocate(edge_cell_owner, source=self%edge_cell_owner)
-    end if
+      ierr = nf90_get_var( self%ncid,               &
+                           self%edge_cell_owner_id, &
+                           self%edge_cell_owner(:) )
+      if (ierr == NF90_NOERR) then
+        allocate(edge_cell_owner, source=self%edge_cell_owner)
+      end if
 
-    ierr = nf90_get_var( self%ncid,         &
-                         self%num_inner_id, &
-                         self%num_inner(:) )
-    if (ierr == NF90_NOERR) then
-      allocate(num_inner, source=self%num_inner)
-    end if
+      ierr = nf90_get_var( self%ncid,         &
+                           self%num_inner_id, &
+                           self%num_inner(:) )
+      if (ierr == NF90_NOERR) then
+        allocate(num_inner, source=self%num_inner)
+      end if
 
-    ierr = nf90_get_var( self%ncid,        &
-                         self%num_halo_id, &
-                         self%num_halo(:) )
-    if (ierr == NF90_NOERR) then
-      allocate(num_halo, source=self%num_halo)
-    end if
+      ierr = nf90_get_var( self%ncid,        &
+                           self%num_halo_id, &
+                           self%num_halo(:) )
+      if (ierr == NF90_NOERR) then
+        allocate(num_halo, source=self%num_halo)
+      end if
 
-    ierr = nf90_get_var( self%ncid,               &
-                         self%last_inner_cell_id, &
-                         self%last_inner_cell(:) )
-    if (ierr == NF90_NOERR) then
-      allocate(last_inner_cell, source=self%last_inner_cell)
-    end if
+      ierr = nf90_get_var( self%ncid,               &
+                           self%last_inner_cell_id, &
+                           self%last_inner_cell(:) )
+      if (ierr == NF90_NOERR) then
+        allocate(last_inner_cell, source=self%last_inner_cell)
+      end if
 
-    ierr = nf90_get_var( self%ncid,              &
-                         self%last_halo_cell_id, &
-                         self%last_halo_cell(:) )
-    if (ierr == NF90_NOERR) then
-      allocate(last_halo_cell, source=self%last_halo_cell)
-    end if
+      ierr = nf90_get_var( self%ncid,              &
+                           self%last_halo_cell_id, &
+                           self%last_halo_cell(:) )
+      if (ierr == NF90_NOERR) then
+        allocate(last_halo_cell, source=self%last_halo_cell)
+      end if
 
     end if ! mesh_is_empty
 
@@ -1967,23 +1941,23 @@ subroutine read_mesh( self,                                              &
       allocate( edge_on_cell_gid(4,0) )
     else
 
-    ierr = nf90_get_var( self%ncid, self%global_cells_id, &
-                         self%cell_gid(:) )
-    if (ierr == NF90_NOERR) then
-      allocate( cell_gid, source=self%cell_gid )
-    end if
+      ierr = nf90_get_var( self%ncid, self%global_cells_id, &
+                           self%cell_gid(:) )
+      if (ierr == NF90_NOERR) then
+        allocate( cell_gid, source=self%cell_gid )
+      end if
 
-    ierr = nf90_get_var( self%ncid, self%global_face_node_id, &
-                         self%node_on_cell_gid(:,:) )
-    if (ierr == NF90_NOERR) then
-      allocate( node_on_cell_gid, source=self%node_on_cell_gid )
-    end if
+      ierr = nf90_get_var( self%ncid, self%global_face_node_id, &
+                           self%node_on_cell_gid(:,:) )
+      if (ierr == NF90_NOERR) then
+        allocate( node_on_cell_gid, source=self%node_on_cell_gid )
+      end if
 
-    ierr = nf90_get_var( self%ncid, self%global_face_edge_id, &
-                         self%edge_on_cell_gid(:,:) )
-    if (ierr == NF90_NOERR) then
-      allocate( edge_on_cell_gid, source=self%edge_on_cell_gid )
-    end if
+      ierr = nf90_get_var( self%ncid, self%global_face_edge_id, &
+                           self%edge_on_cell_gid(:,:) )
+      if (ierr == NF90_NOERR) then
+        allocate( edge_on_cell_gid, source=self%edge_on_cell_gid )
+      end if
 
     end if ! mesh_is_empty
 
@@ -2063,7 +2037,7 @@ subroutine read_map( self,             &
   character(nf90_max_name) :: var_name, dim_name
   character(str_long)      :: cmess
 
-  ! 1.0 Get number of cells for source map
+  ! Get number of cells for source map
   !=====================================================
   dim_name = 'n'//trim(source_mesh_name)//'_map_face'
 
@@ -2080,7 +2054,7 @@ subroutine read_map( self,             &
   call check_err(ierr, routine, cmess)
 
 
-  ! 2.0 Get number of target cells per source cell
+  ! Get number of target cells per source cell
   !=====================================================
   dim_name = 'n'//trim(target_mesh_name)//           &
              '_cells_per_'//trim(source_mesh_name)// &
@@ -2130,16 +2104,16 @@ subroutine read_map( self,             &
                                  len=target_cells_per_source_cell )
   call check_err(ierr, routine, cmess)
 
-  ! 3.0 Allocate array and extract map
+  ! Allocate array and extract map
   !================================================
 
-  ! 3.1 Allocate the mesh map array to be populated
+  ! Allocate the mesh map array to be populated
   if (allocated(mesh_map)) deallocate(mesh_map)
   allocate( mesh_map( target_cells_per_source_x, &
                       target_cells_per_source_y, &
                       source_ncells )            )
 
-  ! 3.2 Extract map from the NetCDF file
+  ! Extract map from the NetCDF file
   cmess = 'Getting '//trim(source_mesh_name)//'-'// &
           trim(target_mesh_name)//' map id'
   var_name = trim(source_mesh_name)//'_'// &
@@ -2257,34 +2231,34 @@ subroutine write_mesh( self,                                              &
   implicit none
 
   ! Arguments.
-  class(ncdf_quad_type), intent(inout) :: self
+  class(ncdf_quad_type),  intent(inout) :: self
 
   ! Common mesh variables.
-  character(str_def), intent(in) :: mesh_name
-  character(str_def), intent(in) :: geometry
-  character(str_def), intent(in) :: coord_sys
-  real(r_def),        intent(in) :: north_pole(2)
-  real(r_def),        intent(in) :: null_island(2)
-  real(r_def),        intent(in) :: equatorial_latitude
-  integer(i_def),     intent(in) :: num_nodes
-  integer(i_def),     intent(in) :: num_edges
-  integer(i_def),     intent(in) :: num_faces
-  real(r_def),        intent(in) :: node_coordinates(:,:)
-  real(r_def),        intent(in) :: face_coordinates(:,:)
-  character(str_def), intent(in) :: coord_units_x
-  character(str_def), intent(in) :: coord_units_y
-  integer(i_def),     intent(in) :: void_cell
-  integer(i_def),     intent(in) :: face_node_connectivity(:,:)
-  integer(i_def),     intent(in) :: face_edge_connectivity(:,:)
-  integer(i_def),     intent(in) :: face_face_connectivity(:,:)
-  integer(i_def),     intent(in) :: edge_node_connectivity(:,:)
+  character(str_def),  intent(in) :: mesh_name
+  character(str_def),  intent(in) :: geometry
+  character(str_def),  intent(in) :: coord_sys
+  real(r_def),         intent(in) :: north_pole(2)
+  real(r_def),         intent(in) :: null_island(2)
+  real(r_def),         intent(in) :: equatorial_latitude
+  integer(i_def),      intent(in) :: num_nodes
+  integer(i_def),      intent(in) :: num_edges
+  integer(i_def),      intent(in) :: num_faces
+  real(r_def),         intent(in) :: node_coordinates(:,:)
+  real(r_def),         intent(in) :: face_coordinates(:,:)
+  character(str_def),  intent(in) :: coord_units_x
+  character(str_def),  intent(in) :: coord_units_y
+  integer(i_def),      intent(in) :: void_cell
+  integer(i_def),      intent(in) :: face_node_connectivity(:,:)
+  integer(i_def),      intent(in) :: face_edge_connectivity(:,:)
+  integer(i_def),      intent(in) :: face_face_connectivity(:,:)
+  integer(i_def),      intent(in) :: edge_node_connectivity(:,:)
 
   ! Global mesh variables.
-  character(str_def), intent(in) :: topology
-  logical(l_def),     intent(in) :: periodic_xy(2)
-  real(r_def),        intent(in) :: domain_extents(2,4)
-  integer(i_def),     intent(in) :: npanels
-  integer(i_def),     intent(in) :: rim_depth
+  character(str_def),  intent(in) :: topology
+  logical(l_def),      intent(in) :: periodic_xy(2)
+  real(r_def),         intent(in) :: domain_extents(2,4)
+  integer(i_def),      intent(in) :: npanels
+  integer(i_def),      intent(in) :: rim_depth
 
   character(str_longlong), intent(in) :: constructor_inputs
 
@@ -2310,6 +2284,7 @@ subroutine write_mesh( self,                                              &
                       intent(in), pointer :: target_global_mesh_maps
   type(local_mesh_map_collection_type),  &
                       intent(in), pointer :: target_local_mesh_maps
+
 
   ! Internal variables
   character(*), parameter :: routine = 'write_mesh'
@@ -2370,8 +2345,8 @@ subroutine write_mesh( self,                                              &
   self%last_ghost_cell    = last_ghost_cell
   self%max_stencil_depth  = max_stencil_depth
 
-  ! A mesh with no cells has only the header items common to all meshes,
-  ! and no InterGrid maps to write.
+  ! A mesh with no cells has only the header items common to all meshes.
+  ! It will have no InterGrid maps.
   self%mesh_is_empty = ( num_nodes == 0 .and. &
                          num_edges == 0 .and. &
                          num_faces == 0 )
@@ -2390,19 +2365,29 @@ subroutine write_mesh( self,                                              &
     self%nmesh_targets = num_targets
     if ( self%nmesh_targets > 0 ) then
 
-      if ( allocated(self%ntargets_per_source_dim_id)   ) deallocate( self%ntargets_per_source_dim_id   )
-      if ( allocated(self%ntargets_per_source_x_dim_id) ) deallocate( self%ntargets_per_source_x_dim_id )
-      if ( allocated(self%ntargets_per_source_y_dim_id) ) deallocate( self%ntargets_per_source_y_dim_id )
+      if (allocated(self%ntargets_per_source_dim_id)) then
+        deallocate(self%ntargets_per_source_dim_id)
+      end if
+      if (allocated(self%ntargets_per_source_x_dim_id)) then
+        deallocate(self%ntargets_per_source_x_dim_id)
+      end if
+      if (allocated(self%ntargets_per_source_y_dim_id)) then
+        deallocate(self%ntargets_per_source_y_dim_id)
+      end if
 
-      if ( allocated(self%mesh_mesh_links_id) ) deallocate( self%mesh_mesh_links_id )
-      if ( allocated(self%target_mesh_names)  ) deallocate( self%target_mesh_names )
+      if (allocated(self%mesh_mesh_links_id)) then
+        deallocate(self%mesh_mesh_links_id)
+      end if
+      if (allocated(self%target_mesh_names)) then
+        deallocate(self%target_mesh_names)
+      end if
 
-      allocate( self%ntargets_per_source_dim_id   (self%nmesh_targets) )
-      allocate( self%ntargets_per_source_x_dim_id (self%nmesh_targets) )
-      allocate( self%ntargets_per_source_y_dim_id (self%nmesh_targets) )
+      allocate(self%ntargets_per_source_dim_id   (self%nmesh_targets))
+      allocate(self%ntargets_per_source_x_dim_id (self%nmesh_targets))
+      allocate(self%ntargets_per_source_y_dim_id (self%nmesh_targets))
 
-      allocate( self%mesh_mesh_links_id (self%nmesh_targets) )
-      allocate( self%target_mesh_names  (self%nmesh_targets) )
+      allocate(self%mesh_mesh_links_id (self%nmesh_targets))
+      allocate(self%target_mesh_names  (self%nmesh_targets))
 
       do i=1, self%nmesh_targets
         self%target_mesh_names(i) = trim(target_mesh_names(i))
@@ -2636,35 +2621,35 @@ subroutine append_mesh( self,                                              &
   implicit none
 
   ! Arguments
-  class(ncdf_quad_type), intent(inout) :: self
+  class(ncdf_quad_type),  intent(inout) :: self
 
   ! Common mesh variables.
-  character(str_def), intent(in) :: mesh_name
-  character(str_def), intent(in) :: geometry
-  character(str_def), intent(in) :: coord_sys
-  real(r_def),        intent(in) :: north_pole(2)
-  real(r_def),        intent(in) :: null_island(2)
-  real(r_def),        intent(in) :: equatorial_latitude
+  character(str_def),  intent(in) :: mesh_name
+  character(str_def),  intent(in) :: geometry
+  character(str_def),  intent(in) :: coord_sys
+  real(r_def),         intent(in) :: north_pole(2)
+  real(r_def),         intent(in) :: null_island(2)
+  real(r_def),         intent(in) :: equatorial_latitude
 
-  integer(i_def),     intent(in) :: num_nodes
-  integer(i_def),     intent(in) :: num_edges
-  integer(i_def),     intent(in) :: num_faces
-  real(r_def),        intent(in) :: node_coordinates(:,:)
-  real(r_def),        intent(in) :: face_coordinates(:,:)
-  character(str_def), intent(in) :: coord_units_x
-  character(str_def), intent(in) :: coord_units_y
-  integer(i_def),     intent(in) :: void_cell
-  integer(i_def),     intent(in) :: face_node_connectivity(:,:)
-  integer(i_def),     intent(in) :: face_edge_connectivity(:,:)
-  integer(i_def),     intent(in) :: face_face_connectivity(:,:)
-  integer(i_def),     intent(in) :: edge_node_connectivity(:,:)
+  integer(i_def),      intent(in) :: num_nodes
+  integer(i_def),      intent(in) :: num_edges
+  integer(i_def),      intent(in) :: num_faces
+  real(r_def),         intent(in) :: node_coordinates(:,:)
+  real(r_def),         intent(in) :: face_coordinates(:,:)
+  character(str_def),  intent(in) :: coord_units_x
+  character(str_def),  intent(in) :: coord_units_y
+  integer(i_def),      intent(in) :: void_cell
+  integer(i_def),      intent(in) :: face_node_connectivity(:,:)
+  integer(i_def),      intent(in) :: face_edge_connectivity(:,:)
+  integer(i_def),      intent(in) :: face_face_connectivity(:,:)
+  integer(i_def),      intent(in) :: edge_node_connectivity(:,:)
 
   ! Global mesh only variables
-  character(str_def), intent(in) :: topology
-  logical(l_def),     intent(in) :: periodic_xy(2)
-  real(r_def),        intent(in) :: domain_extents(2,4)
-  integer(i_def),     intent(in) :: npanels
-  integer(i_def),     intent(in) :: rim_depth
+  character(str_def),  intent(in) :: topology
+  logical(l_def),      intent(in) :: periodic_xy(2)
+  real(r_def),         intent(in) :: domain_extents(2,4)
+  integer(i_def),      intent(in) :: npanels
+  integer(i_def),      intent(in) :: rim_depth
 
   character(str_longlong), intent(in) :: constructor_inputs
 
@@ -2876,14 +2861,13 @@ subroutine scan_for_topologies(self, mesh_names, n_meshes)
 end subroutine scan_for_topologies
 
 !-------------------------------------------------------------------------------
-!> @note THESE COMMENTS WERE ADDED BY AI AND MUST BE REVIEWED FOR CORRECTNESS.
-!!       REMOVE THIS COMMENT AFTER DEVELOPER REVIEW.
-!>
 !>  @brief   Defines the NetCDF dimensions common to all meshes.
 !>  @details Defines the dimensions required by every mesh, including a mesh
 !>           with no cells: the constant dimensions, the InterGrid map
 !>           dimensions and, for local meshes, the inner and halo depth
-!>           dimensions. Node, edge and face dimensions are not defined, as
+!>           dimensions.
+!>
+!>           Node, edge and face dimensions are not defined, as
 !>           a zero-length dimension would be unlimited in NetCDF; they are
 !>           added by define_dimensions for non-empty meshes.
 !-------------------------------------------------------------------------------
@@ -3114,9 +3098,6 @@ subroutine define_common_dimensions(self)
 end subroutine define_common_dimensions
 
 !-------------------------------------------------------------------------------
-!> @note THESE COMMENTS WERE ADDED BY AI AND MUST BE REVIEWED FOR CORRECTNESS.
-!!       REMOVE THIS COMMENT AFTER DEVELOPER REVIEW.
-!>
 !>  @brief   Defines the NetCDF variables common to all meshes.
 !>  @details Defines the variables required by every mesh, including a mesh
 !>           with no cells: the mesh topology variable, the domain extents,
@@ -3202,14 +3183,13 @@ subroutine define_common_variables(self)
 end subroutine define_common_variables
 
 !-------------------------------------------------------------------------------
-!> @note THESE COMMENTS WERE ADDED BY AI AND MUST BE REVIEWED FOR CORRECTNESS.
-!!       REMOVE THIS COMMENT AFTER DEVELOPER REVIEW.
-!>
 !>  @brief   Assigns the NetCDF attributes common to all meshes.
 !>  @details Assigns the attributes required by every mesh, including a mesh
 !>           with no cells: the mesh topology attributes, the InterGrid map
 !>           attributes and, for local meshes, the partition and global mesh
-!>           attributes. Attributes that reference node, edge or face
+!>           attributes.
+!>
+!>           Attributes that reference node, edge or face
 !>           variables, which an empty mesh does not have, are added by
 !>           assign_attributes for non-empty meshes.
 !-------------------------------------------------------------------------------
@@ -3244,7 +3224,7 @@ subroutine assign_common_attributes(self)
   target_mesh_names_str = ''
 
   !===================================================================
-  ! 1.0 Add attributes for mesh topology variable
+  ! Add attributes for mesh topology variable
   !===================================================================
   id = self%mesh_id
   ierr = nf90_inquire_variable( ncid=self%ncid, varid=id, name=var_name )
@@ -3360,10 +3340,7 @@ subroutine assign_common_attributes(self)
 
   end if
 
-  ! Only present for spherical lon-lat domains
-  ! (geometry=spherical, coord_sys=ll)
-  if ( trim(self%coord_sys) == 'll' .and. &
-       trim(self%geometry)  == 'spherical' ) then
+  if ( trim(self%coord_sys) == 'll' .and. trim(self%geometry)  == 'spherical' ) then
     attname = 'north_pole'
     cmess   = 'Adding global attribute "'//trim(attname)//'"'
     ierr = nf90_put_att( self%ncid, id, trim(attname), &
@@ -3403,13 +3380,13 @@ subroutine assign_common_attributes(self)
   end if
 
   !===================================================================
-  ! 8.0 Add attributes for mesh mesh link variables
+  ! Add attributes for mesh mesh link variables
   !===================================================================
   if (allocated(self%mesh_mesh_links_id)) then
 
     do i=1, size(self%mesh_mesh_links_id)
 
-      id      = self%mesh_mesh_links_id(i)
+      id   = self%mesh_mesh_links_id(i)
       ierr = nf90_inquire_variable( ncid=self%ncid, varid=id, name=var_name )
       write(cmess,'(A,I0)') 'Inquiring name of variable, id:',id
       call check_err(ierr, routine, cmess)
@@ -3445,12 +3422,12 @@ subroutine assign_common_attributes(self)
 
 
   !===================================================================
-  ! 9.0 Add attributes for local meshes info.
+  ! Add attributes for local meshes info.
   !===================================================================
   if ( self%mesh_extents == LOCAL_MESH_FLAG ) then
 
     !============================================================
-    ! 9.1 Add data about local mesh's partition.
+    ! Add data about local mesh's partition.
     !============================================================
     id = self%partition_id
 
@@ -3498,7 +3475,7 @@ subroutine assign_common_attributes(self)
 
 
     !============================================================
-    ! 9.2 Add data about local mesh's global parent.
+    ! Add data about local mesh's global parent.
     !============================================================
     id = self%global_mesh_id
 
@@ -3586,14 +3563,12 @@ subroutine assign_common_attributes(self)
 end subroutine assign_common_attributes
 
 !-------------------------------------------------------------------------------
-!> @note THESE COMMENTS WERE ADDED BY AI AND MUST BE REVIEWED FOR CORRECTNESS.
-!!       REMOVE THIS COMMENT AFTER DEVELOPER REVIEW.
-!>
 !>  @brief   Writes the NetCDF data common to all meshes.
 !>  @details Writes the data required by every mesh, including a mesh with
-!>           no cells: the domain extents and the InterGrid maps. An empty
-!>           mesh has no InterGrid maps. Data dimensioned by nodes, edges or
-!>           faces is written by write_data for non-empty meshes.
+!>           no cells: the domain extents and the InterGrid maps.
+!>
+!>           An empty mesh has no InterGrid maps. Data dimensioned by nodes,
+!>           edges or faces is written by write_data for non-empty meshes.
 !-------------------------------------------------------------------------------
 subroutine write_common_data(self)
 
@@ -3689,9 +3664,6 @@ subroutine write_common_data(self)
 end subroutine write_common_data
 
 !-------------------------------------------------------------------------------
-!> @note THESE COMMENTS WERE ADDED BY AI AND MUST BE REVIEWED FOR CORRECTNESS.
-!!       REMOVE THIS COMMENT AFTER DEVELOPER REVIEW.
-!>
 !>  @brief   Writes the NetCDF data of a non-empty mesh.
 !>  @details Writes the data common to all meshes using write_common_data,
 !>           then the node and face coordinates, the connectivity arrays and,
@@ -3710,13 +3682,10 @@ end subroutine write_common_data
 !>  @param[in] last_inner_cell         Index of the last cell in each inner
 !>                                     layer.
 !>  @param[in] num_halo                Number of cells in each halo layer.
-!>  @param[in] last_halo_cell          Index of the last cell in each halo
-!>                                     layer.
+!>  @param[in] last_halo_cell          Index of the last cell in each halo layer.
 !>  @param[in] cell_gid                Global id of each local cell.
-!>  @param[in] node_on_cell_gid        Global ids of the nodes on each local
-!>                                     cell.
-!>  @param[in] edge_on_cell_gid        Global ids of the edges on each local
-!>                                     cell.
+!>  @param[in] node_on_cell_gid        Global ids of the nodes on each local cell.
+!>  @param[in] edge_on_cell_gid        Global ids of the edges on each local cell.
 !-------------------------------------------------------------------------------
 subroutine write_data( self, node_coordinates, face_coordinates, &
                        face_node_connectivity, face_edge_connectivity, &
