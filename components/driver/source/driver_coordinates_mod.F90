@@ -676,7 +676,7 @@ contains
         end if
         call xyz2llr(v_xyz(1),v_xyz(2),v_xyz(3),v_lon,v_lat,v_r)
 
-        max_lon = MAX(max_lon, v_lon)
+        max_lon = max(max_lon, v_lon)
       end do
 
       ! Now loop through DoFs to compute the coordinates at each DoF
