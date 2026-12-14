@@ -3,6 +3,10 @@
 ! For further details please refer to the file LICENCE which you
 ! should have received as part of this distribution.
 !-----------------------------------------------------------------------------
+! Some of the content of this file has been produced with the assistance of
+! Met Office Github Copilot Enterprise.
+! - Met Office Github Copilot Business (Agent-selected Model) PR lfric_core#528
+!-----------------------------------------------------------------------------
 !>  @brief   File handler for NetCDF ugrid files.
 !>  @details Implementation of the ugrid file class for quads in NetCDF format.
 !-------------------------------------------------------------------------------
