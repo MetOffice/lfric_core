@@ -38,3 +38,4 @@
 | svadams          | Samantha Adams         | Met Office            | 2026-07-27 |
 | DrTVockerodtMO   | Terence Vockerodt      | Met Office            | 2026-08-17 |
 | mo-claudiosanchez | Claudio Sanchez       | Met Office            | 2026-07-23 |
+| MichaelWhitall   | Michael Whitall        | Met Office            | 2026-12-07 |

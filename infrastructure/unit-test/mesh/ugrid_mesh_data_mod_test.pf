@@ -8,8 +8,8 @@
 !>
 module ugrid_mesh_data_mod_test
 
-  use constants_mod,       only: r_def, i_def, l_def, imdi, &
-                                 str_def, str_longlong,     &
+  use constants_mod,       only: r_def, i_def, l_def, imdi, rmdi, &
+                                 str_def, str_longlong,           &
                                  str_max_filename
   use lfric_mpi_mod,       only: global_mpi, &
                                  lfric_comm_type
@@ -24,6 +24,7 @@ module ugrid_mesh_data_mod_test
 
   private
   public :: test_ugrid_mesh_data,       &
+            test_missing_global_attributes, &
             test_ugrid_local_mesh_data, &
             set_up, tear_down
   !
@@ -32,6 +33,31 @@ module ugrid_mesh_data_mod_test
   public :: MPITestMethod
 
 contains
+
+  @test( npes=[1] )
+  subroutine test_missing_global_attributes( this )
+
+    implicit none
+
+    class(MPITestMethod), intent( inout ) :: this
+
+    type(ugrid_2d_type) :: ugrid_2d
+    class(ugrid_file_type), allocatable :: file_handler
+    integer(i_def) :: npanels, rim_depth
+    character(*), parameter :: filename = 'data/mesh_planar.nc'
+
+    allocate( ncdf_quad_type :: file_handler )
+    call ugrid_2d%set_file_handler( file_handler )
+    call ugrid_2d%file_handler_open(filename)
+    call ugrid_2d%set_from_file_read('unit_test', filename)
+    call ugrid_2d%get_metadata(npanels=npanels, rim_depth=rim_depth)
+
+    @assertEqual(imdi, npanels)
+    @assertEqual(imdi, rim_depth)
+
+    call ugrid_2d%file_handler_close()
+
+  end subroutine test_missing_global_attributes
 
   subroutine set_up( this )
 
@@ -82,6 +108,7 @@ contains
     integer(i_def) :: nnodes_per_edge
     integer(i_def) :: nedges_per_face
     integer(i_def) :: max_faces_per_node
+    integer(i_def) :: max_stencil_depth
 
     character(str_def) :: geometry
     character(str_def) :: topology
@@ -152,7 +179,8 @@ contains
                              void_cell,                &
                              face_next_2d,             &
                              node_on_face_2d,          &
-                             edge_on_face_2d )
+                             edge_on_face_2d,          &
+                             max_stencil_depth=max_stencil_depth )
 
     @assertEqual(mesh_name_in, mesh_name_out)
     @assertEqual(filename, origin_file)
@@ -166,7 +194,12 @@ contains
     @assertEqual('planar',   trim(geometry))
     @assertEqual('periodic', trim(topology))
     @assertEqual('xyz',      trim(coord_sys))
+    @assertEqual(1_i_def, npanels)
     @assertEqual(-9999, void_cell)
+    @assertEqual([rmdi, rmdi], north_pole)
+    @assertEqual([rmdi, rmdi], null_island)
+    @assertEqual(rmdi, equatorial_latitude)
+    @assertEqual(imdi, max_stencil_depth)
 
     @assertTrue(periodic_xy(1))
     @assertTrue(periodic_xy(2))
@@ -532,6 +565,7 @@ contains
     @assertEqual( 4_i_def, max_faces_per_node )
     @assertEqual( kgo_north_pole, north_pole )
     @assertEqual( kgo_null_island, null_island )
+    @assertEqual( rmdi, equatorial_latitude )
     @assertEqual( 1_i_def, ntarget_meshes )
     @assertEqual( 1_i_def, npanels )
     @assertEqual( 'spherical',    trim(geometry) )

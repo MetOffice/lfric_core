@@ -20,7 +20,8 @@ use local_mesh_map_mod,             only: local_mesh_map_type
 use log_mod, only: log_event, log_scratch_space, log_level_error, &
                    log_level_warning
 use netcdf,  only: nf90_max_name, nf90_open, nf90_write, nf90_nowrite,    &
-                   nf90_noerr, nf90_strerror, nf90_put_var, nf90_get_var, &
+                   nf90_noerr, nf90_enotatt, nf90_strerror,               &
+                   nf90_put_var, nf90_get_var,                            &
                    nf90_get_att, nf90_inquire, nf90_inquire_variable,     &
                    nf90_def_var, nf90_inq_varid, nf90_int, nf90_double,   &
                    nf90_clobber, nf90_enddef, nf90_inquire_dimension,     &
@@ -1957,6 +1958,9 @@ end subroutine get_dimensions
 !-------------------------------------------------------------------------------
 !> @brief   Read data from the NetCDF file.
 !> @details Reads coordinate and connectivity information from the NetCDF file.
+!>          Unset metadata outputs use missing-data indicators.
+!>          Absent optional global attributes retain these indicators.
+!>          Inapplicable allocatable outputs remain unallocated.
 !>
 !> @param[in]   mesh_name               Name of the mesh topology.
 !> @param[out]  geometry                Mesh domain geometry.
@@ -2121,6 +2125,25 @@ subroutine read_mesh( self,                                              &
   character(str_def) :: lchar_px
   character(str_def) :: lchar_py
 
+  ! Intent(out) arguments that are only conditionally set below need to be
+  ! initialised to defaults (missing data indicators)
+  north_pole = rmdi
+  null_island = rmdi
+  equatorial_latitude = rmdi
+  void_cell = imdi
+  domain_extents = rmdi
+  npanels = imdi
+  rim_depth = imdi
+  constructor_inputs = cmdi
+  num_faces_global = imdi
+  max_stencil_depth = imdi
+  inner_depth = imdi
+  halo_depth = imdi
+  num_edge = imdi
+  last_edge_cell = imdi
+  num_ghost = imdi
+  last_ghost_cell = imdi
+
   lower1 = lbound(node_coordinates, 1)
   lower2 = lbound(node_coordinates, 2)
   upper1 = ubound(node_coordinates, 1)
@@ -2191,10 +2214,11 @@ subroutine read_mesh( self,                                              &
     allocate(target_mesh_names(self%nmesh_targets))
 
     ! 1.0 Find out the target mesh names
+    cmess = 'Getting attribute, "maps_to"'
     ierr = nf90_inquire_attribute(self%ncid, self%mesh_id, "maps_to")
+    call check_err(ierr, routine, cmess)
     if (ierr == nf90_noerr) then
 
-      cmess = 'Getting attribute, "maps_to"'
       ierr  = nf90_get_att( self%ncid, self%mesh_id, &
                             'maps_to', target_mesh_names_str )
       call check_err(ierr, routine, cmess)
@@ -2509,19 +2533,37 @@ subroutine read_mesh( self,                                              &
 
     ! Read in global mesh related variables to main mesh
     attname = 'npanels'
-    ierr = nf90_get_att( self%ncid, self%mesh_id, trim(attname), &
-                         self%npanels )
-    npanels = self%npanels
+    ierr = nf90_inquire_attribute( self%ncid, self%mesh_id, trim(attname) )
+    if (ierr /= nf90_enotatt) then
+      cmess = 'Getting attribute, "' // trim(attname) // '"'
+      call check_err(ierr, routine, cmess)
+      ierr = nf90_get_att( self%ncid, self%mesh_id, trim(attname), &
+                           self%npanels )
+      call check_err(ierr, routine, cmess)
+      npanels = self%npanels
+    end if
 
     attname = 'rim_depth'
-    ierr = nf90_get_att( self%ncid, self%mesh_id, trim(attname), &
-                         self%rim_depth )
-    rim_depth = self%rim_depth
+    ierr = nf90_inquire_attribute( self%ncid, self%mesh_id, trim(attname) )
+    if (ierr /= nf90_enotatt) then
+      cmess = 'Getting attribute, "' // trim(attname) // '"'
+      call check_err(ierr, routine, cmess)
+      ierr = nf90_get_att( self%ncid, self%mesh_id, trim(attname), &
+                           self%rim_depth )
+      call check_err(ierr, routine, cmess)
+      rim_depth = self%rim_depth
+    end if
 
     attname = 'constructor_inputs'
-    ierr = nf90_get_att( self%ncid, self%mesh_id, trim(attname), &
-                         self%constructor_inputs )
-    constructor_inputs = self%constructor_inputs
+    ierr = nf90_inquire_attribute( self%ncid, self%mesh_id, trim(attname) )
+    if (ierr /= nf90_enotatt) then
+      cmess = 'Getting attribute, "' // trim(attname) // '"'
+      call check_err(ierr, routine, cmess)
+      ierr = nf90_get_att( self%ncid, self%mesh_id, trim(attname), &
+                           self%constructor_inputs )
+      call check_err(ierr, routine, cmess)
+      constructor_inputs = self%constructor_inputs
+    end if
 
     ierr = nf90_get_var( self%ncid, self%domain_extents_id, &
                          self%domain_extents(:,:) )
