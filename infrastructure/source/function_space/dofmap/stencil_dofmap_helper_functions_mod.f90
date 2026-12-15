@@ -61,14 +61,17 @@ contains
 
     implicit none
 
-    type(mesh_type), pointer, intent(in) :: mesh
-    integer(i_def), intent(in) :: origin
-    integer(i_def), intent(in) :: st_depth
-    integer(i_def), intent(in) :: number_of_neighbours
+    type(mesh_type), intent(in) :: mesh
+    integer(i_def),  intent(in) :: origin
+    integer(i_def),  intent(in) :: st_depth
+    integer(i_def),  intent(in) :: number_of_neighbours
+
     integer(i_def), intent(in), dimension(number_of_neighbours) :: direction_map
+
     integer(i_def), intent(inout) :: cells_in_stencil
+
     integer(i_def), allocatable, intent(inout) :: stencil_cells(:)
-    logical(l_def), optional, intent(in) :: region_stencil
+    logical(l_def), optional,    intent(in)    :: region_stencil
 
     integer(i_def) :: i, j, k
     integer(i_def) :: cell
@@ -166,11 +169,11 @@ contains
 
     implicit none
 
-    type(mesh_type), pointer, intent(in) :: mesh
-    integer(i_def), intent(in) :: number_of_neighbours
-    integer(i_def), intent(in) :: current_cell
-    integer(i_def), intent(in) :: origin_cell
-    integer(i_def), intent(in) :: rotation
+    type(mesh_type), intent(in) :: mesh
+    integer(i_def),  intent(in) :: number_of_neighbours
+    integer(i_def),  intent(in) :: current_cell
+    integer(i_def),  intent(in) :: origin_cell
+    integer(i_def),  intent(in) :: rotation
 
     integer(i_def) :: rotated_direction
     integer(i_def) :: direction

@@ -66,7 +66,7 @@ subroutine create_real_field( field_collection, &
   integer(i_def),   intent(in)    :: element_order_v
   integer(i_def),   intent(in)    :: ndata_per_dof
 
-  type(mesh_type), pointer, intent(in) :: mesh
+  type(mesh_type), intent(in) :: mesh
 
   ! Local variables
 
@@ -139,7 +139,7 @@ subroutine create_integer_field( field_collection, &
   integer(i_def),   intent(in) :: element_order_v
   integer(i_def),   intent(in) :: ndata_per_dof
 
-  type(mesh_type),  intent(in), pointer :: mesh
+  type(mesh_type), intent(in) :: mesh
 
   ! Local variables
 

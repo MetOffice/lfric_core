@@ -50,11 +50,12 @@ contains
 
     implicit none
 
-    class(id_integer_field_pair_type),  intent(inout) :: self
-    type(function_space_type), pointer, intent(in)    :: fs
-    integer(kind=i_def),                intent(in)    :: id
-    character(*),             optional, intent(in)    :: name
-    integer(kind=i_def),      optional, intent(in)    :: halo_depth
+    class(id_integer_field_pair_type), intent(inout) :: self
+
+    type(function_space_type),     intent(in) :: fs
+    integer(kind=i_def),           intent(in) :: id
+    character(*),        optional, intent(in) :: name
+    integer(kind=i_def), optional, intent(in) :: halo_depth
 
     character(str_def) :: local_name
 

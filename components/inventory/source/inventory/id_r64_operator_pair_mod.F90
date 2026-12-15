@@ -48,10 +48,11 @@ contains
 
     implicit none
 
-    class(id_r64_operator_pair_type),   intent(inout) :: self
-    type(function_space_type), pointer, intent(in)    :: fs_target
-    type(function_space_type), pointer, intent(in)    :: fs_source
-    integer(kind=i_def),                intent(in)    :: id
+    class(id_r64_operator_pair_type), intent(inout) :: self
+
+    type(function_space_type), intent(in) :: fs_target
+    type(function_space_type), intent(in) :: fs_source
+    integer(kind=i_def),       intent(in) :: id
 
     call self%operator_%initialise(fs_target, fs_source)
     call self%set_id(id)

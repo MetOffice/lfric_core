@@ -608,9 +608,11 @@ subroutine perform_halo_exchange_real32( data_with_halos, &
 
   implicit none
 
-  real(kind=real32),       intent(inout), pointer :: data_with_halos(:)
-  type(halo_routing_type), intent(in),    pointer :: halo_routing
-  integer(i_def), intent(in)                      :: depth
+  real(kind=real32), intent(inout), pointer :: data_with_halos(:)
+
+  type(halo_routing_type), intent(in) :: halo_routing
+
+  integer(i_def), intent(in) :: depth
 
 #ifdef NO_MPI
   ! Don't need to do anything to the halos in a serial, non-mpi build.
@@ -635,9 +637,11 @@ subroutine perform_halo_exchange_real64( data_with_halos, &
                                          depth )
   implicit none
 
-  real(kind=real64),       intent(inout), pointer :: data_with_halos(:)
-  type(halo_routing_type), intent(in),    pointer :: halo_routing
-  integer(i_def), intent(in)                      :: depth
+  real(kind=real64), intent(inout), pointer :: data_with_halos(:)
+
+  type(halo_routing_type), intent(in) :: halo_routing
+
+  integer(i_def), intent(in) :: depth
 
 #ifdef NO_MPI
   ! Don't need to do anything to the halos in a serial, non-mpi build.
@@ -663,9 +667,11 @@ subroutine perform_halo_exchange_int32( data_with_halos, &
 
   implicit none
 
-  integer(kind=int32),     intent(inout), pointer :: data_with_halos(:)
-  type(halo_routing_type), intent(in),    pointer :: halo_routing
-  integer(i_def), intent(in)                      :: depth
+  integer(kind=int32), intent(inout), pointer :: data_with_halos(:)
+
+  type(halo_routing_type), intent(in) :: halo_routing
+
+  integer(i_def), intent(in) :: depth
 
 #ifdef NO_MPI
   ! Don't need to do anything to the halos in a serial, non-mpi build.
@@ -693,10 +699,13 @@ subroutine perform_halo_exchange_start_real32( data_with_halos, &
                                                halo_id )
   implicit none
 
-  real(kind=real32),       intent(inout), pointer :: data_with_halos(:)
-  type(halo_routing_type), intent(in),    pointer :: halo_routing
-  integer(i_def), intent(in)                      :: depth
-  type(halo_exchange_id_type), intent(out)        :: halo_id
+  real(kind=real32), intent(inout), pointer :: data_with_halos(:)
+
+  type(halo_routing_type), intent(in) :: halo_routing
+
+  integer(i_def), intent(in) :: depth
+
+  type(halo_exchange_id_type), intent(out) :: halo_id
 
 #ifdef NO_MPI
   ! Don't need to do anything to the halos in a serial, non-mpi build,
@@ -729,10 +738,13 @@ subroutine perform_halo_exchange_start_real64( data_with_halos, &
                                                halo_id )
   implicit none
 
-  real(kind=real64),       intent(inout), pointer :: data_with_halos(:)
-  type(halo_routing_type), intent(in),    pointer :: halo_routing
-  integer(i_def), intent(in)                      :: depth
-  type(halo_exchange_id_type), intent(out)        :: halo_id
+  real(kind=real64), intent(inout), pointer :: data_with_halos(:)
+
+  type(halo_routing_type), intent(in) :: halo_routing
+
+  integer(i_def), intent(in) :: depth
+
+  type(halo_exchange_id_type), intent(out) :: halo_id
 
 #ifdef NO_MPI
   ! Don't need to do anything to the halos in a serial, non-mpi build,
@@ -765,10 +777,13 @@ subroutine perform_halo_exchange_start_int32( data_with_halos, &
                                               halo_id )
   implicit none
 
-  integer(kind=int32),     intent(inout), pointer :: data_with_halos(:)
-  type(halo_routing_type), intent(in),    pointer :: halo_routing
-  integer(i_def), intent(in)                      :: depth
-  type(halo_exchange_id_type), intent(out)        :: halo_id
+  integer(kind=int32), intent(inout), pointer :: data_with_halos(:)
+
+  type(halo_routing_type), intent(in) :: halo_routing
+
+  integer(i_def), intent(in) :: depth
+
+  type(halo_exchange_id_type), intent(out) :: halo_id
 
 #ifdef NO_MPI
   ! Don't need to do anything to the halos in a serial, non-mpi build,

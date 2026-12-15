@@ -80,18 +80,21 @@ contains
 
     implicit none
 
-    integer(i_def),        intent(in)          :: ncells_2d
-    integer(i_def),        intent(in)          :: cell_next(:,:)
-    type(local_mesh_type), intent(in), pointer :: local_mesh
-    integer(i_def),        intent(in)          :: ncolours
-    integer(i_def),        intent(in)          :: ncells_per_colour(:)
-    integer(i_def),        intent(in)          :: cells_in_colour(:,:)
-    integer(i_def),        intent(in)          :: tile_size(2)
-    logical(l_def),        intent(in)          :: separate_inner_halo
-    integer(i_def), intent(out)                :: ntilecolours
-    integer(i_def), intent(out), allocatable   :: ntiles_per_colour(:)
-    integer(i_def), intent(out), allocatable   :: ncells_per_coloured_tile(:,:)
-    integer(i_def), intent(out), allocatable   :: cells_in_coloured_tile(:,:,:)
+    integer(i_def), intent(in) :: ncells_2d
+    integer(i_def), intent(in) :: cell_next(:,:)
+
+    type(local_mesh_type), intent(in) :: local_mesh
+
+    integer(i_def), intent(in)  :: ncolours
+    integer(i_def), intent(in)  :: ncells_per_colour(:)
+    integer(i_def), intent(in)  :: cells_in_colour(:,:)
+    integer(i_def), intent(in)  :: tile_size(2)
+    logical(l_def), intent(in)  :: separate_inner_halo
+    integer(i_def), intent(out) :: ntilecolours
+
+    integer(i_def), intent(out), allocatable :: ntiles_per_colour(:)
+    integer(i_def), intent(out), allocatable :: ncells_per_coloured_tile(:,:)
+    integer(i_def), intent(out), allocatable :: cells_in_coloured_tile(:,:,:)
     integer(i_def), intent(out), &
          allocatable   :: last_inner_tile_per_colour(:,:)
     integer(i_def), intent(out), &
@@ -325,19 +328,21 @@ contains
 
     implicit none
 
-    integer(i_def), intent(in)                 :: num_cells_2d
-    integer(i_def), intent(in)                 :: cell_next(:,:)
-    type(local_mesh_type), pointer, intent(in) :: local_mesh
-    integer(i_def), intent(in)                 :: tile_size(2)
-    logical(l_def), intent(in)                 :: separate_inner_halo
-    integer(i_def), intent(out)                :: num_interior_cells_x
-    integer(i_def), intent(out)                :: num_interior_cells_y
-    integer(i_def), intent(out)                :: inner_halo_width
-    integer(i_def), intent(out)                :: outer_halo_width
-    logical(l_def), intent(out)                :: edge_halos(4)
-    logical(l_def), intent(out)                :: corner_halos(4)
-    integer(i_def), intent(out)                :: nw_cell_partition
-    logical(l_def), intent(out)                :: valid_partition_spec
+    integer(i_def), intent(in) :: num_cells_2d
+    integer(i_def), intent(in) :: cell_next(:,:)
+
+    type(local_mesh_type), intent(in) :: local_mesh
+
+    integer(i_def), intent(in)  :: tile_size(2)
+    logical(l_def), intent(in)  :: separate_inner_halo
+    integer(i_def), intent(out) :: num_interior_cells_x
+    integer(i_def), intent(out) :: num_interior_cells_y
+    integer(i_def), intent(out) :: inner_halo_width
+    integer(i_def), intent(out) :: outer_halo_width
+    logical(l_def), intent(out) :: edge_halos(4)
+    logical(l_def), intent(out) :: corner_halos(4)
+    integer(i_def), intent(out) :: nw_cell_partition
+    logical(l_def), intent(out) :: valid_partition_spec
 
     integer(i_def) :: myrank
     integer(i_def) :: cell
@@ -1125,7 +1130,8 @@ contains
 
     implicit none
 
-    type(local_mesh_type), pointer, intent(in) :: local_mesh
+    type(local_mesh_type), intent(in) :: local_mesh
+
     integer(i_def), intent(in) :: ntilecolours
     integer(i_def), intent(in) :: ntiles_per_colour(:)
     integer(i_def), intent(in) :: ncells_per_coloured_tile(:,:)
@@ -1276,7 +1282,9 @@ contains
 
     integer(i_def), intent(in) :: cell_next(:,:)
     integer(i_def), intent(in) :: ncells_expected
-    type(local_mesh_type), pointer, intent(in) :: local_mesh
+
+    type(local_mesh_type), intent(in) :: local_mesh
+
     integer(i_def), intent(in) :: ntiles
     integer(i_def), intent(in) :: ntilecolours
     integer(i_def), intent(in) :: ntiles_per_colour(:)
@@ -1289,7 +1297,8 @@ contains
     integer(i_def), intent(in) :: last_halo_tile_per_colour(:,:)
     integer(i_def), intent(in) :: last_halo_cell_per_coloured_tile(:,:,:)
     logical(l_def), intent(in) :: separate_inner_halo
-    logical(l_def)             :: is_correct
+
+    logical(l_def) :: is_correct
 
     integer(i_def), allocatable :: cell_list(:)
     integer(i_def) :: num_cells

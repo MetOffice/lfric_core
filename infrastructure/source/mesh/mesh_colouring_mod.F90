@@ -56,13 +56,16 @@ contains
 
     implicit none
 
-    integer(i_def),                 intent(in)    :: num_cells
-    integer(i_def),                 intent(in)    :: cell_next(:,:)
-    integer(i_def),                 intent(out)   :: num_colours
-    integer(i_def), allocatable,    intent(out)   :: num_cell_per_colour(:)
-    integer(i_def), allocatable,    intent(out)   :: cells_in_colour(:,:)
-    integer(i_def),                 intent(in)    :: number_horizontal_faces
-    type(local_mesh_type), pointer, intent(in)    :: local_mesh
+    integer(i_def), intent(in)  :: num_cells
+    integer(i_def), intent(in)  :: cell_next(:,:)
+    integer(i_def), intent(out) :: num_colours
+
+    integer(i_def), allocatable, intent(out) :: num_cell_per_colour(:)
+    integer(i_def), allocatable, intent(out) :: cells_in_colour(:,:)
+
+    integer(i_def), intent(in) :: number_horizontal_faces
+
+    type(local_mesh_type), intent(in) :: local_mesh
 
     integer(i_def) :: i
     integer(i_def) :: npanels_global_mesh
@@ -159,14 +162,18 @@ contains
 
     implicit none
 
-    integer(i_def),              intent(in)    :: num_cells
-    integer(i_def),              intent(in)    :: cell_next(:,:)
-    type(local_mesh_type), pointer, intent(in) :: local_mesh
-    integer(i_def),              intent(out)   :: num_colours
-    integer(i_def), allocatable, intent(out)   :: num_cell_per_colour(:)
-    integer(i_def), allocatable, intent(out)   :: cells_in_colour(:,:)
-    integer(i_def),              intent(in)    :: number_horizontal_faces
-    logical(l_def),              intent(inout) :: colour_ok
+    integer(i_def), intent(in) :: num_cells
+    integer(i_def), intent(in) :: cell_next(:,:)
+
+    type(local_mesh_type), intent(in) :: local_mesh
+
+    integer(i_def), intent(out) :: num_colours
+
+    integer(i_def), allocatable, intent(out) :: num_cell_per_colour(:)
+    integer(i_def), allocatable, intent(out) :: cells_in_colour(:,:)
+
+    integer(i_def), intent(in)    :: number_horizontal_faces
+    logical(l_def), intent(inout) :: colour_ok
 
     ! Local Variables
 

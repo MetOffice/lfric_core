@@ -38,7 +38,7 @@ module init_simple_diffusion_mod
 
     implicit none
 
-    type(mesh_type), intent(in), pointer     :: mesh
+    type(mesh_type), intent(in) :: mesh
 
     ! Coordinate field
     type( field_type ), intent(inout)        :: chi(:)

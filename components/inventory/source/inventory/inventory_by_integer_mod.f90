@@ -509,14 +509,17 @@ subroutine add_r32_field(self, field, fs, key, name, halo_depth)
 
   implicit none
 
-  class(inventory_by_integer_type),   intent(inout) :: self
-  type(field_real32_type),   pointer, intent(out)   :: field
-  type(function_space_type), pointer, intent(in)    :: fs
-  integer(kind=i_def),                intent(in)    :: key
-  character(*),             optional, intent(in)    :: name
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_r32_field_pair_type)                      :: paired_object
-  character(str_def)                                :: local_name
+  class(inventory_by_integer_type), intent(inout) :: self
+
+  type(field_real32_type), pointer, intent(out) :: field
+  type(function_space_type),        intent(in)  :: fs
+  integer(kind=i_def),              intent(in)  :: key
+  character(*),           optional, intent(in)  :: name
+  integer(i_def),         optional, intent(in)  :: halo_depth
+
+  type(id_r32_field_pair_type) :: paired_object
+
+  character(str_def) :: local_name
 
   if ( present(name) ) then
     local_name = name
@@ -542,14 +545,19 @@ subroutine add_r64_field(self, field, fs, key, name, halo_depth)
 
   implicit none
 
-  class(inventory_by_integer_type),   intent(inout) :: self
-  type(field_real64_type),   pointer, intent(out)   :: field
-  type(function_space_type), pointer, intent(in)    :: fs
-  integer(kind=i_def),                intent(in)    :: key
-  character(*),             optional, intent(in)    :: name
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_r64_field_pair_type)                      :: paired_object
-  character(str_def)                                :: local_name
+  class(inventory_by_integer_type), intent(inout) :: self
+  type(field_real64_type), pointer, intent(out)   :: field
+
+  type(function_space_type), intent(in) :: fs
+
+  integer(kind=i_def),    intent(in) :: key
+  character(*), optional, intent(in) :: name
+
+  integer(i_def), optional, intent(in) :: halo_depth
+
+  type(id_r64_field_pair_type) :: paired_object
+
+  character(str_def) :: local_name
 
   if ( present(name) ) then
     local_name = name
@@ -576,14 +584,18 @@ subroutine add_integer_field(self, field, fs, key, name, halo_depth)
 
   implicit none
 
-  class(inventory_by_integer_type),   intent(inout) :: self
-  type(integer_field_type),  pointer, intent(out)   :: field
-  type(function_space_type), pointer, intent(in)    :: fs
-  integer(kind=i_def),                intent(in)    :: key
-  character(*),             optional, intent(in)    :: name
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_integer_field_pair_type)                  :: paired_object
-  character(str_def)                                :: local_name
+  class(inventory_by_integer_type),  intent(inout) :: self
+  type(integer_field_type), pointer, intent(out)   :: field
+
+  type(function_space_type), intent(in) :: fs
+
+  integer(kind=i_def),    intent(in) :: key
+  character(*), optional, intent(in) :: name
+
+  integer(i_def), optional, intent(in) :: halo_depth
+  type(id_integer_field_pair_type)     :: paired_object
+
+  character(str_def) :: local_name
 
   if ( present(name) ) then
     local_name = name
@@ -609,13 +621,16 @@ subroutine add_r32_field_array(self, field_array, fs, array_size, key, halo_dept
 
   implicit none
 
-  class(inventory_by_integer_type),   intent(inout) :: self
-  type(field_real32_type),   pointer, intent(out)   :: field_array(:)
-  type(function_space_type), pointer, intent(in)    :: fs
-  integer(kind=i_def),                intent(in)    :: array_size
-  integer(kind=i_def),                intent(in)    :: key
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_r32_field_array_pair_type)                :: paired_object
+  class(inventory_by_integer_type), intent(inout) :: self
+  type(field_real32_type), pointer, intent(out)   :: field_array(:)
+
+  type(function_space_type), intent(in) :: fs
+
+  integer(kind=i_def), intent(in) :: array_size
+  integer(kind=i_def), intent(in) :: key
+
+  integer(i_def), optional, intent(in) :: halo_depth
+  type(id_r32_field_array_pair_type)   :: paired_object
 
   ! Set up the paired_object
   call paired_object%initialise(fs, key, array_size, halo_depth=halo_depth)
@@ -635,13 +650,16 @@ subroutine add_r64_field_array(self, field_array, fs, array_size, key, halo_dept
 
   implicit none
 
-  class(inventory_by_integer_type),   intent(inout) :: self
-  type(field_real64_type),   pointer, intent(out)   :: field_array(:)
-  type(function_space_type), pointer, intent(in)    :: fs
-  integer(kind=i_def),                intent(in)    :: array_size
-  integer(kind=i_def),                intent(in)    :: key
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_r64_field_array_pair_type)                :: paired_object
+  class(inventory_by_integer_type), intent(inout) :: self
+  type(field_real64_type), pointer, intent(out)   :: field_array(:)
+
+  type(function_space_type), intent(in) :: fs
+
+  integer(kind=i_def), intent(in) :: array_size
+  integer(kind=i_def), intent(in) :: key
+
+  integer(i_def), optional, intent(in) :: halo_depth
+  type(id_r64_field_array_pair_type)   :: paired_object
 
   ! Set up the paired_object
   call paired_object%initialise(fs, key, array_size, halo_depth=halo_depth)
@@ -662,14 +680,17 @@ subroutine add_r32_field_array_2d(self, field_array, fs, dim1, dim2, key, halo_d
 
   implicit none
 
-  class(inventory_by_integer_type),   intent(inout) :: self
-  type(field_real32_type),   pointer, intent(out)   :: field_array(:,:)
-  type(function_space_type), pointer, intent(in)    :: fs
-  integer(kind=i_def),                intent(in)    :: dim1
-  integer(kind=i_def),                intent(in)    :: dim2
-  integer(kind=i_def),                intent(in)    :: key
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_r32_field_array_2d_pair_type)             :: paired_object
+  class(inventory_by_integer_type), intent(inout) :: self
+  type(field_real32_type), pointer, intent(out)   :: field_array(:,:)
+
+  type(function_space_type), intent(in) :: fs
+
+  integer(kind=i_def), intent(in) :: dim1
+  integer(kind=i_def), intent(in) :: dim2
+  integer(kind=i_def), intent(in) :: key
+
+  integer(i_def), optional, intent(in)  :: halo_depth
+  type(id_r32_field_array_2d_pair_type) :: paired_object
 
   ! Set up the paired_object
   call paired_object%initialise(fs, key, dim1, dim2, halo_depth=halo_depth)
@@ -690,14 +711,17 @@ subroutine add_r64_field_array_2d(self, field_array, fs, dim1, dim2, key, halo_d
 
   implicit none
 
-  class(inventory_by_integer_type),   intent(inout) :: self
-  type(field_real64_type),   pointer, intent(out)   :: field_array(:,:)
-  type(function_space_type), pointer, intent(in)    :: fs
-  integer(kind=i_def),                intent(in)    :: dim1
-  integer(kind=i_def),                intent(in)    :: dim2
-  integer(kind=i_def),                intent(in)    :: key
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_r64_field_array_2d_pair_type)             :: paired_object
+  class(inventory_by_integer_type), intent(inout) :: self
+  type(field_real64_type), pointer, intent(out)   :: field_array(:,:)
+
+  type(function_space_type), intent(in) :: fs
+
+  integer(kind=i_def), intent(in) :: dim1
+  integer(kind=i_def), intent(in) :: dim2
+  integer(kind=i_def), intent(in) :: key
+
+  integer(i_def), optional, intent(in)  :: halo_depth
+  type(id_r64_field_array_2d_pair_type) :: paired_object
 
   ! Set up the paired_object
   call paired_object%initialise(fs, key, dim1, dim2, halo_depth=halo_depth)
@@ -717,13 +741,16 @@ subroutine add_integer_field_array(self, field_array, fs, array_size, key, halo_
 
   implicit none
 
-  class(inventory_by_integer_type),   intent(inout) :: self
-  type(integer_field_type),  pointer, intent(out)   :: field_array(:)
-  type(function_space_type), pointer, intent(in)    :: fs
-  integer(kind=i_def),                intent(in)    :: array_size
-  integer(kind=i_def),                intent(in)    :: key
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_integer_field_array_pair_type)            :: paired_object
+  class(inventory_by_integer_type),  intent(inout) :: self
+  type(integer_field_type), pointer, intent(out)   :: field_array(:)
+
+  type(function_space_type), intent(in) :: fs
+
+  integer(kind=i_def), intent(in) :: array_size
+  integer(kind=i_def), intent(in) :: key
+
+  integer(i_def), optional, intent(in)   :: halo_depth
+  type(id_integer_field_array_pair_type) :: paired_object
 
   ! Set up the paired_object
   call paired_object%initialise(fs, key, array_size, halo_depth=halo_depth)
@@ -831,12 +858,14 @@ subroutine add_r32_operator(self, operator_out, fs_target, fs_source, key)
 
   implicit none
 
-  class(inventory_by_integer_type),   intent(inout) :: self
-  type(operator_real32_type),pointer, intent(out)   :: operator_out
-  type(function_space_type), pointer, intent(in)    :: fs_target
-  type(function_space_type), pointer, intent(in)    :: fs_source
-  integer(kind=i_def),                intent(in)    :: key
-  type(id_r32_operator_pair_type)                   :: paired_object
+  class(inventory_by_integer_type),    intent(inout) :: self
+  type(operator_real32_type), pointer, intent(out)   :: operator_out
+
+  type(function_space_type), intent(in) :: fs_target
+  type(function_space_type), intent(in) :: fs_source
+
+  integer(kind=i_def), intent(in) :: key
+  type(id_r32_operator_pair_type) :: paired_object
 
   ! Set up the paired_object
   call paired_object%initialise(fs_target, fs_source, key)
@@ -854,12 +883,14 @@ subroutine add_r64_operator(self, operator_out, fs_target, fs_source, key)
 
   implicit none
 
-  class(inventory_by_integer_type),   intent(inout) :: self
-  type(operator_real64_type),pointer, intent(out)   :: operator_out
-  type(function_space_type), pointer, intent(in)    :: fs_target
-  type(function_space_type), pointer, intent(in)    :: fs_source
-  integer(kind=i_def),                intent(in)    :: key
-  type(id_r64_operator_pair_type)                   :: paired_object
+  class(inventory_by_integer_type),    intent(inout) :: self
+  type(operator_real64_type), pointer, intent(out)   :: operator_out
+
+  type(function_space_type), intent(in) :: fs_target
+  type(function_space_type), intent(in) :: fs_source
+
+  integer(kind=i_def), intent(in) :: key
+  type(id_r64_operator_pair_type) :: paired_object
 
   ! Set up the paired_object
   call paired_object%initialise(fs_target, fs_source, key)

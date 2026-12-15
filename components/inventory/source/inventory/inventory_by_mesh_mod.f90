@@ -521,14 +521,19 @@ subroutine add_r32_field(self, field, fs, mesh, name, halo_depth)
 
   implicit none
 
-  class(inventory_by_mesh_type),      intent(inout) :: self
-  type(field_real32_type),   pointer, intent(out)   :: field
-  type(function_space_type), pointer, intent(in)    :: fs
-  type(mesh_type),                    intent(in)    :: mesh
-  character(*),             optional, intent(in)    :: name
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_r32_field_pair_type)                      :: paired_object
-  character(str_def)                                :: local_name
+  class(inventory_by_mesh_type),    intent(inout) :: self
+  type(field_real32_type), pointer, intent(out)   :: field
+
+  type(function_space_type), intent(in) :: fs
+
+  type(mesh_type), intent(in) :: mesh
+
+  character(*), optional,   intent(in) :: name
+  integer(i_def), optional, intent(in) :: halo_depth
+
+  type(id_r32_field_pair_type) :: paired_object
+
+  character(str_def) :: local_name
 
   if ( present(name) ) then
     local_name = name
@@ -555,14 +560,19 @@ subroutine add_r64_field(self, field, fs, mesh, name, halo_depth)
 
   implicit none
 
-  class(inventory_by_mesh_type),      intent(inout) :: self
-  type(field_real64_type),   pointer, intent(out)   :: field
-  type(function_space_type), pointer, intent(in)    :: fs
-  type(mesh_type),                    intent(in)    :: mesh
-  character(*),             optional, intent(in)    :: name
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_r64_field_pair_type)                      :: paired_object
-  character(str_def)                                :: local_name
+  class(inventory_by_mesh_type),    intent(inout) :: self
+  type(field_real64_type), pointer, intent(out)   :: field
+
+  type(function_space_type), intent(in) :: fs
+
+  type(mesh_type), intent(in) :: mesh
+
+  character(*), optional,   intent(in) :: name
+  integer(i_def), optional, intent(in) :: halo_depth
+
+  type(id_r64_field_pair_type) :: paired_object
+
+  character(str_def) :: local_name
 
   if ( present(name) ) then
     local_name = name
@@ -588,13 +598,16 @@ subroutine add_r32_intermesh_field(self, field, fs, source_mesh, target_mesh)
 
   implicit none
 
-  class(inventory_by_mesh_type),      intent(inout) :: self
-  type(field_real32_type),   pointer, intent(out)   :: field
-  type(function_space_type), pointer, intent(in)    :: fs
-  type(mesh_type),                    intent(in)    :: source_mesh
-  type(mesh_type),                    intent(in)    :: target_mesh
-  type(id_r32_field_pair_type)                      :: paired_object
-  integer(kind=i_def)                               :: intermesh_id
+  class(inventory_by_mesh_type),    intent(inout) :: self
+  type(field_real32_type), pointer, intent(out)   :: field
+
+  type(function_space_type), intent(in) :: fs
+
+  type(mesh_type), intent(in)  :: source_mesh
+  type(mesh_type), intent(in)  :: target_mesh
+  type(id_r32_field_pair_type) :: paired_object
+
+  integer(kind=i_def) :: intermesh_id
 
   ! Make a unique ID for transform between source and target mesh
   intermesh_id = self%compute_intermesh_id(source_mesh, target_mesh)
@@ -615,13 +628,16 @@ subroutine add_r64_intermesh_field(self, field, fs, source_mesh, target_mesh)
 
   implicit none
 
-  class(inventory_by_mesh_type),      intent(inout) :: self
-  type(field_real64_type),   pointer, intent(out)   :: field
-  type(function_space_type), pointer, intent(in)    :: fs
-  type(mesh_type),                    intent(in)    :: source_mesh
-  type(mesh_type),                    intent(in)    :: target_mesh
-  type(id_r64_field_pair_type)                      :: paired_object
-  integer(kind=i_def)                               :: intermesh_id
+  class(inventory_by_mesh_type),    intent(inout) :: self
+  type(field_real64_type), pointer, intent(out)   :: field
+
+  type(function_space_type), intent(in) :: fs
+
+  type(mesh_type), intent(in)  :: source_mesh
+  type(mesh_type), intent(in)  :: target_mesh
+  type(id_r64_field_pair_type) :: paired_object
+
+  integer(kind=i_def) :: intermesh_id
 
   ! Make a unique ID for transform between source and target mesh
   intermesh_id = self%compute_intermesh_id(source_mesh, target_mesh)
@@ -643,14 +659,18 @@ subroutine add_integer_field(self, field, fs, mesh, name, halo_depth)
 
   implicit none
 
-  class(inventory_by_mesh_type),      intent(inout) :: self
-  type(integer_field_type),  pointer, intent(out)   :: field
-  type(function_space_type), pointer, intent(in)    :: fs
-  type(mesh_type),                    intent(in)    :: mesh
-  character(*),             optional, intent(in)    :: name
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_integer_field_pair_type)                  :: paired_object
-  character(str_def)                                :: local_name
+  class(inventory_by_mesh_type),     intent(inout) :: self
+  type(integer_field_type), pointer, intent(out)   :: field
+
+  type(function_space_type), intent(in) :: fs
+
+  type(mesh_type), intent(in) :: mesh
+
+  character(*), optional,   intent(in) :: name
+  integer(i_def), optional, intent(in) :: halo_depth
+  type(id_integer_field_pair_type)     :: paired_object
+
+  character(str_def) :: local_name
 
   if ( present(name) ) then
     local_name = name
@@ -677,13 +697,16 @@ subroutine add_r32_field_array(self, field_array, fs, array_size, mesh, halo_dep
 
   implicit none
 
-  class(inventory_by_mesh_type),      intent(inout) :: self
-  type(field_real32_type),   pointer, intent(out)   :: field_array(:)
-  type(function_space_type), pointer, intent(in)    :: fs
-  integer(kind=i_def),                intent(in)    :: array_size
-  type(mesh_type),                    intent(in)    :: mesh
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_r32_field_array_pair_type)                :: paired_object
+  class(inventory_by_mesh_type),    intent(inout) :: self
+  type(field_real32_type), pointer, intent(out)   :: field_array(:)
+
+  type(function_space_type), intent(in) :: fs
+
+  integer(kind=i_def), intent(in) :: array_size
+  type(mesh_type),     intent(in) :: mesh
+
+  integer(i_def), optional, intent(in) :: halo_depth
+  type(id_r32_field_array_pair_type)   :: paired_object
 
   ! Set up the paired_object
   call paired_object%initialise(fs, mesh%get_id(), array_size, &
@@ -704,13 +727,16 @@ subroutine add_r64_field_array(self, field_array, fs, array_size, mesh, halo_dep
 
   implicit none
 
-  class(inventory_by_mesh_type),      intent(inout) :: self
-  type(field_real64_type),   pointer, intent(out)   :: field_array(:)
-  type(function_space_type), pointer, intent(in)    :: fs
-  integer(kind=i_def),                intent(in)    :: array_size
-  type(mesh_type),                    intent(in)    :: mesh
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_r64_field_array_pair_type)                :: paired_object
+  class(inventory_by_mesh_type),    intent(inout) :: self
+  type(field_real64_type), pointer, intent(out)   :: field_array(:)
+
+  type(function_space_type), intent(in) :: fs
+
+  integer(kind=i_def), intent(in) :: array_size
+  type(mesh_type),     intent(in) :: mesh
+
+  integer(i_def), optional, intent(in) :: halo_depth
+  type(id_r64_field_array_pair_type)   :: paired_object
 
   ! Set up the paired_object
   call paired_object%initialise(fs, mesh%get_id(), array_size, &
@@ -732,14 +758,17 @@ subroutine add_r32_field_array_2d(self, field_array, fs, dim1, dim2, mesh, halo_
 
   implicit none
 
-  class(inventory_by_mesh_type),      intent(inout) :: self
-  type(field_real32_type),   pointer, intent(out)   :: field_array(:,:)
-  type(function_space_type), pointer, intent(in)    :: fs
-  integer(kind=i_def),                intent(in)    :: dim1
-  integer(kind=i_def),                intent(in)    :: dim2
-  type(mesh_type),                    intent(in)    :: mesh
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_r32_field_array_2d_pair_type)             :: paired_object
+  class(inventory_by_mesh_type),    intent(inout) :: self
+  type(field_real32_type), pointer, intent(out)   :: field_array(:,:)
+
+  type(function_space_type), intent(in) :: fs
+
+  integer(kind=i_def), intent(in) :: dim1
+  integer(kind=i_def), intent(in) :: dim2
+  type(mesh_type),     intent(in) :: mesh
+
+  integer(i_def), optional, intent(in)  :: halo_depth
+  type(id_r32_field_array_2d_pair_type) :: paired_object
 
   ! Set up the paired_object
   call paired_object%initialise(fs, mesh%get_id(), dim1, dim2, &
@@ -761,14 +790,17 @@ subroutine add_r64_field_array_2d(self, field_array, fs, dim1, dim2, mesh, halo_
 
   implicit none
 
-  class(inventory_by_mesh_type),      intent(inout) :: self
-  type(field_real64_type),   pointer, intent(out)   :: field_array(:,:)
-  type(function_space_type), pointer, intent(in)    :: fs
-  integer(kind=i_def),                intent(in)    :: dim1
-  integer(kind=i_def),                intent(in)    :: dim2
-  type(mesh_type),                    intent(in)    :: mesh
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_r64_field_array_2d_pair_type)             :: paired_object
+  class(inventory_by_mesh_type),    intent(inout) :: self
+  type(field_real64_type), pointer, intent(out)   :: field_array(:,:)
+
+  type(function_space_type), intent(in) :: fs
+
+  integer(kind=i_def), intent(in) :: dim1
+  integer(kind=i_def), intent(in) :: dim2
+  type(mesh_type),     intent(in) :: mesh
+
+  integer(i_def), optional, intent(in)  :: halo_depth
+  type(id_r64_field_array_2d_pair_type) :: paired_object
 
   ! Set up the paired_object
   call paired_object%initialise(fs, mesh%get_id(), dim1, dim2, &
@@ -789,13 +821,16 @@ subroutine add_integer_field_array(self, field_array, fs, array_size, mesh, halo
 
   implicit none
 
-  class(inventory_by_mesh_type),      intent(inout) :: self
-  type(integer_field_type),  pointer, intent(out)   :: field_array(:)
-  type(function_space_type), pointer, intent(in)    :: fs
-  integer(kind=i_def),                intent(in)    :: array_size
-  type(mesh_type),                    intent(in)    :: mesh
-  integer(i_def),           optional, intent(in)    :: halo_depth
-  type(id_integer_field_array_pair_type)            :: paired_object
+  class(inventory_by_mesh_type),     intent(inout) :: self
+  type(integer_field_type), pointer, intent(out)   :: field_array(:)
+
+  type(function_space_type), intent(in) :: fs
+
+  integer(kind=i_def), intent(in) :: array_size
+  type(mesh_type),     intent(in) :: mesh
+
+  integer(i_def), optional, intent(in)   :: halo_depth
+  type(id_integer_field_array_pair_type) :: paired_object
 
   ! Set up the paired_object
   call paired_object%initialise(fs, mesh%get_id(), array_size, &
@@ -904,12 +939,15 @@ subroutine add_r32_operator(self, operator_out, fs_target, fs_source, mesh)
 
   implicit none
 
-  class(inventory_by_mesh_type),      intent(inout) :: self
-  type(operator_real32_type),pointer, intent(out)   :: operator_out
-  type(function_space_type), pointer, intent(in)    :: fs_target
-  type(function_space_type), pointer, intent(in)    :: fs_source
-  type(mesh_type),                    intent(in)    :: mesh
-  type(id_r32_operator_pair_type)                   :: paired_object
+  class(inventory_by_mesh_type), intent(inout) :: self
+
+  type(operator_real32_type), pointer, intent(out) :: operator_out
+
+  type(function_space_type), intent(in) :: fs_target
+  type(function_space_type), intent(in) :: fs_source
+
+  type(mesh_type), intent(in)     :: mesh
+  type(id_r32_operator_pair_type) :: paired_object
 
   ! Set up the paired_object
   call paired_object%initialise(fs_target, fs_source, mesh%get_id())
@@ -927,12 +965,15 @@ subroutine add_r64_operator(self, operator_out, fs_target, fs_source, mesh)
 
   implicit none
 
-  class(inventory_by_mesh_type),      intent(inout) :: self
-  type(operator_real64_type),pointer, intent(out)   :: operator_out
-  type(function_space_type), pointer, intent(in)    :: fs_target
-  type(function_space_type), pointer, intent(in)    :: fs_source
-  type(mesh_type),                    intent(in)    :: mesh
-  type(id_r64_operator_pair_type)                   :: paired_object
+  class(inventory_by_mesh_type), intent(inout) :: self
+
+  type(operator_real64_type), pointer, intent(out) :: operator_out
+
+  type(function_space_type), intent(in) :: fs_target
+  type(function_space_type), intent(in) :: fs_source
+
+  type(mesh_type), intent(in)     :: mesh
+  type(id_r64_operator_pair_type) :: paired_object
 
   ! Set up the paired_object
   call paired_object%initialise(fs_target, fs_source, mesh%get_id())

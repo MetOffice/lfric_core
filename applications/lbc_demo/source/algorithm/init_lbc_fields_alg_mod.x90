@@ -54,7 +54,7 @@ module init_lbc_fields_alg_mod
 
     implicit none
 
-    type(mesh_type), pointer,     intent(in)    :: mesh
+    type(mesh_type),              intent(in)    :: mesh
     type(inventory_by_mesh_type), intent(in)    :: chi_inventory
     type(modeldb_type),           intent(inout) :: modeldb
 

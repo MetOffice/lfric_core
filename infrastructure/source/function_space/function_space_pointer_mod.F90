@@ -53,8 +53,9 @@ contains ! Module procedures
 
     implicit none
 
-    type(function_space_pointer_type) :: instance
-    type(function_space_type), intent(in), pointer :: function_space
+    type(function_space_type), target, intent(in) :: function_space
+
+    type(function_space_pointer_type):: instance
 
     call instance%set_id(function_space%get_id())
     instance%function_space_target => function_space

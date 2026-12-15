@@ -1639,9 +1639,10 @@ contains
 
     implicit none
 
-    class(global_mesh_type), intent(inout)       :: self
-    type(global_mesh_type),  intent(in), pointer :: target_global_mesh
-    integer,                 intent(in)          :: map(:,:,:)
+    class(global_mesh_type), intent(inout) :: self
+    type(global_mesh_type),  intent(in)    :: target_global_mesh
+
+    integer, intent(in) :: map(:,:,:)
 
     integer(i_def) :: source_global_mesh_id
     integer(i_def) :: target_global_mesh_id

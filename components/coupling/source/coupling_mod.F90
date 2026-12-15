@@ -133,9 +133,9 @@ contains
   subroutine define_partitions( self, mpi, twod_mesh )
     implicit none
 
-    class(coupling_type), intent(inout)     :: self
-    type(lfric_mpi_type), intent(inout)     :: mpi
-    type( mesh_type ),  intent(in), pointer :: twod_mesh
+    class(coupling_type), intent(inout) :: self
+    type(lfric_mpi_type), intent(inout) :: mpi
+    type( mesh_type ),    intent(in)    :: twod_mesh
 
 #ifdef MCT
     ! Function space of fields used in coupling

@@ -400,11 +400,12 @@ contains
 
     implicit none
 
-    type(local_mesh_type),  intent(in), pointer  :: local_mesh
-    class(extrusion_type),  intent(in)           :: extrusion
-    character(str_def),     intent(in), optional :: mesh_name
-    integer(i_def),         intent(in), optional :: tile_size(2)
-    logical(l_def),         intent(in), optional :: inner_halo_tiles
+    type(local_mesh_type), intent(in), target :: local_mesh
+    class(extrusion_type), intent(in) :: extrusion
+
+    character(str_def), intent(in), optional :: mesh_name
+    integer(i_def),     intent(in), optional :: tile_size(2)
+    logical(l_def),     intent(in), optional :: inner_halo_tiles
 
     type(mesh_type) :: self
 
@@ -2459,8 +2460,8 @@ contains
 
     implicit none
 
-    class(mesh_type),         intent(in) :: self
-    type(mesh_type), pointer, intent(in) :: target_mesh
+    class(mesh_type), intent(in) :: self
+    type(mesh_type),  intent(in) :: target_mesh
 
     type(mesh_map_type), pointer :: mesh_map
 
@@ -2491,8 +2492,8 @@ contains
 
     implicit none
 
-    class(mesh_type),         intent(in) :: self
-    type(mesh_type), pointer, intent(in) :: target_mesh
+    class(mesh_type), intent(in) :: self
+    type(mesh_type),  intent(in) :: target_mesh
 
     logical(l_def) :: mesh_map_exists
 
@@ -2977,8 +2978,9 @@ contains
 
     implicit none
 
-    integer(i_def),         intent(in)           :: mesh_cfg
-    type(local_mesh_type),  intent(in), pointer  :: local_mesh
+    integer(i_def), intent(in) :: mesh_cfg
+
+    type(local_mesh_type), intent(in), target :: local_mesh
 
     type(mesh_type) :: self
 

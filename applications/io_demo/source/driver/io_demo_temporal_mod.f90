@@ -40,8 +40,8 @@ contains
   !> @param[in,out] modeldb   The model database
   subroutine init_temporal_fields(mesh, modeldb)
 
-    type(mesh_type),    intent(in), pointer :: mesh
-    type(modeldb_type), intent(inout)       :: modeldb
+    type(mesh_type),    intent(in)    :: mesh
+    type(modeldb_type), intent(inout) :: modeldb
 
     type(field_type) :: monthly_field
     type(field_collection_type), pointer :: temporal_fields

@@ -50,11 +50,12 @@ contains
 
     implicit none
 
-    class(id_r64_field_array_pair_type),      intent(inout) :: self
-    type(function_space_type),       pointer, intent(in)    :: fs
-    integer(kind=i_def),                      intent(in)    :: id
-    integer(kind=i_def),                      intent(in)    :: array_size
-    integer(kind=i_def),            optional, intent(in)    :: halo_depth
+    class(id_r64_field_array_pair_type), intent(inout) :: self
+
+    type(function_space_type),     intent(in) :: fs
+    integer(kind=i_def),           intent(in) :: id
+    integer(kind=i_def),           intent(in) :: array_size
+    integer(kind=i_def), optional, intent(in) :: halo_depth
 
     integer(kind=i_def) :: i
 

@@ -53,12 +53,13 @@ contains
 
     implicit none
 
-    class(id_r32_field_array_2d_pair_type),   intent(inout) :: self
-    type(function_space_type),       pointer, intent(in)    :: fs
-    integer(kind=i_def),                      intent(in)    :: id
-    integer(kind=i_def),                      intent(in)    :: dim1
-    integer(kind=i_def),                      intent(in)    :: dim2
-    integer(kind=i_def),            optional, intent(in)    :: halo_depth
+    class(id_r32_field_array_2d_pair_type), intent(inout) :: self
+
+    type(function_space_type),     intent(in) :: fs
+    integer(kind=i_def),           intent(in) :: id
+    integer(kind=i_def),           intent(in) :: dim1
+    integer(kind=i_def),           intent(in) :: dim2
+    integer(kind=i_def), optional, intent(in) :: halo_depth
 
     integer(kind=i_def) :: i, j
 

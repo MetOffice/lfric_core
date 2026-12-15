@@ -153,9 +153,9 @@ contains
     implicit none
 
     ! Input
-    type(mesh_type), intent(in), pointer :: mesh
-    integer(i_def),  intent(in)          :: element_order_h, element_order_v
-    integer(i_def),  intent(in)          :: gungho_fs
+    type(mesh_type), intent(in) :: mesh
+    integer(i_def),  intent(in) :: element_order_h, element_order_v
+    integer(i_def),  intent(in) :: gungho_fs
 
     ! Output
     integer(i_def), intent(out) :: ndof_vert     ! ndof per vertex entity
@@ -1723,7 +1723,7 @@ contains
     implicit none
 
     ! Input
-    type(mesh_type), intent(in), pointer :: mesh
+    type(mesh_type), intent(in) :: mesh
     integer(i_def),  intent(in) :: gungho_fs
     integer(i_def),  intent(in) :: element_order_h
     integer(i_def),  intent(in) :: element_order_v
@@ -2340,7 +2340,7 @@ contains
     implicit none
 
     ! Input
-    type(mesh_type), intent(in), pointer :: mesh
+    type(mesh_type), intent(in) :: mesh
     integer(i_def),  intent(in) :: gungho_fs
     integer(i_def),  intent(in) :: element_order_h
     integer(i_def),  intent(in) :: element_order_v

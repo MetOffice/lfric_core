@@ -88,12 +88,14 @@ function stencil_2D_dofmap_constructor(st_shape, st_depth, ndf, mesh, master_dof
 
   implicit none
 
-  integer(i_def),           intent(in) :: st_shape
-  integer(i_def),           intent(in) :: st_depth
-  integer(i_def),           intent(in) :: ndf
-  type(mesh_type), pointer, intent(in) :: mesh
+  integer(i_def),  intent(in) :: st_shape
+  integer(i_def),  intent(in) :: st_depth
+  integer(i_def),  intent(in) :: ndf
+  type(mesh_type), intent(in) :: mesh
+
   type(master_dofmap_type), intent(in) :: master_dofmap
-  type(stencil_2D_dofmap_type)         :: self
+
+  type(stencil_2D_dofmap_type) :: self
 
   integer(i_def) :: cell
   integer(i_def) :: ncells
