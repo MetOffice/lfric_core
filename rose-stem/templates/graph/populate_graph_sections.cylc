@@ -192,7 +192,7 @@
         {% endif %}
         {% do graph_sections.append([
             application_run_task,
-            checksum_task~"?"]) %}
+            checksum_task]) %}
     {% endif %}
 
     {% if plot %}
