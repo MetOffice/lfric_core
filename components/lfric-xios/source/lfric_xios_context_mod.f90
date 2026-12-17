@@ -20,7 +20,8 @@ module lfric_xios_context_mod
   use lfric_xios_file_mod,  only : lfric_xios_file_type
   use lfric_mpi_mod,        only : lfric_comm_type
   use log_mod,              only : log_event, log_scratch_space, &
-                                   log_level_error, log_level_debug
+                                   log_level_error, log_level_debug, &
+                                   log_level_info
   use lfric_xios_setup_mod, only : init_xios_calendar,   &
                                    init_xios_dimensions, &
                                    setup_xios_files
@@ -150,8 +151,10 @@ contains
     ! Run XIOS setup routines
     call init_xios_calendar( config, model_clock, calendar, &
                              zero_start, this%context_clock_step )
+    call log_event('XIOS calendar initialised', log_level_debug)
     call init_xios_dimensions( config, chi, panel_id, &
                                alt_coords, alt_panel_ids )
+    call log_event('XIOS dimensions initialised', log_level_debug)
 
     ! Obtain information on whether the mesh is ugrid and planar here?
     ! This is to inform decisions on file post processing work around code path.
@@ -167,6 +170,7 @@ contains
     end if
 
     if ( LPROF ) call stop_timing(timing_id, 'lfric_xios.init_context')
+    call log_event('XIOS context initialised', log_level_debug)
 
   end subroutine initialise_xios_context
 
@@ -193,7 +197,7 @@ contains
     call this%communicator%barrier_mpi()
     call xios_close_context_definition()
     if ( LPROF ) call stop_timing(timing_id, 'xios.close_context_definition')
-    call log_event('XIOS context definition closed', log_level_debug)
+    call log_event('XIOS context definition closed', log_level_info)
 
     this%xios_context_initialised = .true.
 

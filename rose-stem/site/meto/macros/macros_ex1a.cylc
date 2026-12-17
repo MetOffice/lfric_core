@@ -64,10 +64,16 @@
     {% else %}
             -q=normal
     {% endif %}
-            -l select={{ lfric_nodes +
-                         ocean_nodes|int +
-                         river_nodes|int +
-                         xios_nodes|int }}:coretype={{site_vars.node_type}}:mem={{site_vars.node_mem}}GB
+
+    {% set select_str = lfric_nodes +
+                        ocean_nodes|int +
+                        river_nodes|int +
+                        xios_nodes|int %}
+    {% set select_str = select_str~":coretype="~platform %}
+    {% if "crayhost" in site_vars %}
+        {% set select_str = select_str~":crayhost="~site_vars["crayhost"] %}
+    {% endif %}
+            -l select={{select_str}}
 {% endmacro %}
 
 
@@ -78,6 +84,9 @@
             -q=shared
     {% endif %}
             -l ncpus={{ cores }}
+    {% if "crayhost" in site_vars %}
+            -l crayhost={{site_vars["crayhost"]}}
+    {% endif %}
 
 {% endmacro %}
 

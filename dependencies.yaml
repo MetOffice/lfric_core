@@ -23,4 +23,4 @@ lfric_core:
 
 SimSys_Scripts:
     source: git@github.com:MetOffice/SimSys_Scripts.git
-    ref: 2026.11.1
+    ref: 2026.12.1
