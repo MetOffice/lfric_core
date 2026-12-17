@@ -44,9 +44,9 @@ module sci_iterative_solver_mod
      class(abstract_linear_operator_type), pointer :: lin_op => null()
 
      ! relative tolerance
-     real(kind=r_def)                              :: r_tol
+     real(kind=r_def), allocatable                 :: r_tol(:)
      ! absolute tolerance
-     real(kind=r_def)                              :: a_tol
+     real(kind=r_def), allocatable                 :: a_tol(:)
      ! maximal number of iterations
      integer(kind=i_def)                           :: max_iter
      ! monitor the error
@@ -306,8 +306,8 @@ module sci_iterative_solver_mod
        class(abstract_linear_operator_type), target, intent(in) :: lin_op
        class(abstract_preconditioner_type),  target, intent(in) :: prec
        integer(kind=i_def),                          intent(in) :: gcrk
-       real(kind=r_def),                             intent(in) :: r_tol
-       real(kind=r_def),                             intent(in) :: a_tol
+       real(kind=r_def), dimension(:),               intent(in) :: r_tol
+       real(kind=r_def), dimension(:),               intent(in) :: a_tol
        integer(kind=i_def),                          intent(in) :: max_iter
        logical(kind=l_def),                          intent(in) :: monitor_convergence
        logical(kind=l_def),                          intent(in) :: fail_on_non_converged
@@ -425,8 +425,8 @@ module sci_iterative_solver_mod
           result(self)
        class(abstract_linear_operator_type), target, intent(in) :: lin_op
        class(abstract_preconditioner_type),  target, intent(in) :: prec
-       real(kind=r_def),                             intent(in) :: r_tol
-       real(kind=r_def),                             intent(in) :: a_tol
+       real(kind=r_def), dimension(:),               intent(in) :: r_tol
+       real(kind=r_def), dimension(:),               intent(in) :: a_tol
        integer(kind=i_def),                          intent(in) :: max_iter
        logical(kind=l_def),                          intent(in) :: monitor_convergence
        logical(kind=l_def),                          intent(in) :: fail_on_non_converged
@@ -493,10 +493,11 @@ contains
 
     type(conjugate_gradient_type) :: self
 
+    allocate( self%a_tol(1), self%r_tol(1) )
     self%lin_op                => lin_op
     self%prec                  => prec
-    self%r_tol                 = r_tol
-    self%a_tol                 = a_tol
+    self%r_tol(1)              = r_tol
+    self%a_tol(1)              = a_tol
     self%max_iter              = max_iter
     self%monitor_convergence   = monitor_convergence
     self%fail_on_non_converged = fail_on_non_converged
@@ -582,8 +583,8 @@ contains
               iter, r_nrm, r_nrm/r_nrm_0, r_nrm/r_nrm_old
          call log_event(log_scratch_space,LOG_LEVEL_DEBUG)
          ! exit if either absolute or relative tolerance is reached
-         if (      ( r_nrm/r_nrm_0 <= self%r_tol ) &
-              .or. ( r_nrm <= self%a_tol ) ) then
+         if (      ( r_nrm/r_nrm_0 <= self%r_tol(1) ) &
+              .or. ( r_nrm <= self%a_tol(1) ) ) then
             converged=.true.
             exit
          end if
@@ -650,10 +651,11 @@ contains
 
     write(log_scratch_space,'(A)') "bicgstab_constructor:"
     call log_event(log_scratch_space, LOG_LEVEL_INFO)
+    allocate( self%a_tol(1), self%r_tol(1) )
     self%lin_op                => lin_op
     self%prec                  => prec
-    self%r_tol                 = r_tol
-    self%a_tol                 = a_tol
+    self%r_tol(1)              = r_tol
+    self%a_tol(1)              = a_tol
     self%max_iter              = max_iter
     self%monitor_convergence   = monitor_convergence
     self%fail_on_non_converged = fail_on_non_converged
@@ -716,7 +718,7 @@ contains
        return
     end if
 
-    sc_err = max(sc_err,self%a_tol)
+    sc_err = max(sc_err,self%a_tol(1))
     if ( self%monitor_convergence ) then
       write( log_scratch_space, '(A,E15.8)' ) &
            " bicgstab starting ... ||r|| = ||b - A.x|| = ", sc_err
@@ -783,7 +785,7 @@ contains
               iter, "]: res = ", err
          call log_event(log_scratch_space, LOG_LEVEL_DEBUG)
 
-         if (err < self%r_tol) then
+         if (err < self%r_tol(1)) then
             write( log_scratch_space, '(A, I4, A, E15.8)' ) &
                "bicgstab:converged in ", iter,              &
                " iters, final=", err
@@ -838,11 +840,12 @@ contains
     logical(kind=l_def),                          intent(in) :: fail_on_non_converged
     type(gmres_type) :: self
 
+    allocate( self%a_tol(1), self%r_tol(1) )
     self%lin_op                => lin_op
     self%prec                  => prec
     self%gcrk                  = gcrk
-    self%r_tol                 = r_tol
-    self%a_tol                 = a_tol
+    self%r_tol(1)              = r_tol
+    self%a_tol(1)              = a_tol
     self%max_iter              = max_iter
     self%monitor_convergence   = monitor_convergence
     self%fail_on_non_converged = fail_on_non_converged
@@ -903,7 +906,7 @@ contains
     end if
 
     if ( self%monitor_convergence ) then
-      sc_err = max(sc_err,self%a_tol)
+      sc_err = max(sc_err,self%a_tol(1))
       write( log_scratch_space, '(A,E15.8,":",E15.8)' ) &
            "GMRES starting ... ||r|| = ||b - A.x||", res%norm(),sc_err
       call log_event(log_scratch_space, LOG_LEVEL_INFO)
@@ -1000,7 +1003,7 @@ contains
        if ( self%monitor_convergence ) then
          res_norm = res%norm()
          err = res_norm/sc_err
-         if (err < self%r_tol ) then
+         if (err < self%r_tol(1) ) then
             write( log_scratch_space, '(A, I2, A, E12.4, A, E15.8)' ) &
                  "GMRES solver_algorithm: converged in ", &
                  iter, " iters, init=", init_err, " final=", err
@@ -1015,7 +1018,7 @@ contains
       write( log_scratch_space, '(A, I3, A, E15.8)')    &
              "GMRES solver_algorithm: NOT converged in ", &
               self%max_iter, " iters, Res=", err
-      if( (iter >= self%max_iter .and. err > self%r_tol .and. self%fail_on_non_converged ) &
+      if( (iter >= self%max_iter .and. err > self%r_tol(1) .and. self%fail_on_non_converged ) &
            .or. ieee_is_nan(err) ) then
          call log_event( log_scratch_space, LOG_LEVEL_ERROR )
       else
@@ -1066,11 +1069,12 @@ contains
     logical(kind=l_def),                          intent(in) :: fail_on_non_converged
     type(fgmres_type) :: self
 
+    allocate( self%a_tol(1), self%r_tol(1) )
     self%lin_op                => lin_op
     self%prec                  => prec
     self%gcrk                  = gcrk
-    self%r_tol                 = r_tol
-    self%a_tol                 = a_tol
+    self%r_tol(1)              = r_tol
+    self%a_tol(1)              = a_tol
     self%max_iter              = max_iter
     self%monitor_convergence   = monitor_convergence
     self%fail_on_non_converged = fail_on_non_converged
@@ -1132,7 +1136,7 @@ contains
     end if
 
     if ( self%monitor_convergence ) then
-      sc_err = max(sc_err,self%a_tol)
+      sc_err = max(sc_err,self%a_tol(1))
       write( log_scratch_space, '(A,E15.8,":",E15.8)' ) &
            "fGMRES starting ... ||b|| = ", b%norm(),sc_err
       call log_event(log_scratch_space, LOG_LEVEL_INFO)
@@ -1228,7 +1232,7 @@ contains
 
        if ( self%monitor_convergence ) then
          err = beta/sc_err
-         if (err < self%r_tol ) then
+         if (err < self%r_tol(1) ) then
             write( log_scratch_space, '(A, I2, A, E12.4, A, E15.8)' ) &
                  "fGMRES solver_algorithm: converged in ", &
                  iter, " iters, init=", init_err, " final=", err
@@ -1245,7 +1249,7 @@ contains
        g(1) = beta
     end do
 
-    if( (iter >= self%max_iter .and. err > self%r_tol .and. self%monitor_convergence) &
+    if( (iter >= self%max_iter .and. err > self%r_tol(1) .and. self%monitor_convergence) &
          .or. ieee_is_nan(err) ) then
        write( log_scratch_space, '(A, I3, A, E15.8)')    &
             "fGMRES solver_algorithm: NOT converged in ", &
@@ -1303,11 +1307,12 @@ contains
     logical(kind=l_def),                          intent(in) :: fail_on_non_converged
     type(gcr_type) :: self
 
+    allocate( self%a_tol(1), self%r_tol(1) )
     self%lin_op                => lin_op
     self%prec                  => prec
     self%gcrk                  = gcrk
-    self%r_tol                 = r_tol
-    self%a_tol                 = a_tol
+    self%r_tol(1)              = r_tol
+    self%a_tol(1)              = a_tol
     self%max_iter              = max_iter
     self%monitor_convergence   = monitor_convergence
     self%fail_on_non_converged = fail_on_non_converged
@@ -1370,7 +1375,7 @@ contains
     end if
 
     if ( self%monitor_convergence ) then
-      sc_err = max(sc_err,self%a_tol)
+      sc_err = max(sc_err,self%a_tol(1))
       write( log_scratch_space, '(A,E15.8,":",E15.8)' ) &
            "GCR starting ... ||b|| = ", b%norm(),sc_err
       call log_event(log_scratch_space, LOG_LEVEL_INFO)
@@ -1411,7 +1416,7 @@ contains
           if ( self%monitor_convergence ) then
             err = res%norm()/sc_err
             iv_final = iv
-            if (err < self%r_tol ) exit
+            if (err < self%r_tol(1) ) exit
           end if
         end do
 
@@ -1420,11 +1425,11 @@ contains
                "GCR solver_algorithm: [",iter,",",iv_final, &
                "], iters, init=", init_err, " final=", err
           call log_event( log_scratch_space, LOG_LEVEL_INFO )
-          if (err < self%r_tol ) exit
+          if (err < self%r_tol(1) ) exit
         end if
     end do
 
-    if( (iter >= self%max_iter .and. err > self%r_tol .and. self%monitor_convergence ) &
+    if( (iter >= self%max_iter .and. err > self%r_tol(1) .and. self%monitor_convergence ) &
          .or. ieee_is_nan(err) ) then
        write( log_scratch_space, '(A, I3, A, E15.8)')    &
             "GCR solver_algorithm: NOT converged in ", &
@@ -1472,18 +1477,19 @@ contains
     class(abstract_linear_operator_type), target, intent(in) :: lin_op
     class(abstract_preconditioner_type),  target, intent(in) :: prec
     integer(kind=i_def),                          intent(in) :: gcrk
-    real(kind=r_def),                             intent(in) :: r_tol
-    real(kind=r_def),                             intent(in) :: a_tol
+    real(kind=r_def), dimension(:),               intent(in) :: r_tol
+    real(kind=r_def), dimension(:),               intent(in) :: a_tol
     integer(kind=i_def),                          intent(in) :: max_iter
     logical(kind=l_def),                          intent(in) :: monitor_convergence
     logical(kind=l_def),                          intent(in) :: fail_on_non_converged
     type(block_gcr_type) :: self
 
+    allocate( self%a_tol(size(a_tol)), self%r_tol(size(r_tol)) )
     self%lin_op                => lin_op
     self%prec                  => prec
     self%gcrk                  = gcrk
-    self%r_tol                 = r_tol
-    self%a_tol                 = a_tol
+    self%r_tol(:)              = r_tol(:)
+    self%a_tol(:)              = a_tol(:)
     self%max_iter              = max_iter
     self%monitor_convergence   = monitor_convergence
     self%fail_on_non_converged = fail_on_non_converged
@@ -1528,6 +1534,13 @@ contains
     logical(kind=l_def), allocatable :: converged(:)
 
     n_fields = x%vector_size()
+
+    ! Check size of a_tol matches the number of fields in the vector
+    if ( n_fields /= size(self%a_tol) .or.  n_fields /= size(self%r_tol) ) then
+      call log_event('Mismatch in block_gcr size of fields and expected size', &
+                     LOG_LEVEL_ERROR)
+    end if
+
     allocate( initial_error(n_fields), final_error(n_fields), &
               relative_error(n_fields), scaled_error(n_fields), &
               converged(n_fields))
@@ -1549,7 +1562,7 @@ contains
       ! tolerance, then use this for the initial error.  This will ensure convergence
       ! in a single iteration.
       do n = 1,n_fields
-        initial_error(n) = max(b%field_norm(n), self%a_tol*self%r_tol)
+        initial_error(n) = max(b%field_norm(n), self%a_tol(n)*self%r_tol(n))
       end do
       init_err = sum(initial_error)
 
@@ -1600,8 +1613,8 @@ contains
             ! this is tested first and so the testing loop goes backwards through the field vector
             do n = n_fields,1,-1
               final_error(n) = res%field_norm(n)
-              if (final_error(n)/initial_error(n) < self%r_tol &
-                 .or. final_error(n) < self%a_tol )then
+              if (final_error(n)/initial_error(n) < self%r_tol(n) &
+                 .or. final_error(n) < self%a_tol(n) )then
                 ! This field is converged
                 converged(n) = .true.
               else
@@ -1645,7 +1658,7 @@ contains
         call log_event( log_scratch_space, LOG_LEVEL_INFO )
       end do
 
-      if( (iter >= self%max_iter .and. err > self%r_tol) &
+      if( (iter >= self%max_iter .and. .not. all(converged)) &
            .or. ieee_is_nan(err) ) then
          write( log_scratch_space, '(A, I3, A, E15.8)')    &
               "BLOCK_GCR solver_algorithm: NOT converged in ", &
@@ -1673,7 +1686,7 @@ submodule(sci_iterative_solver_mod) precondition_only_smod
   implicit none
 contains
   !> constructs a <code>precondition_only</code> solver
-  !> sets the values for the solver such as the residual (r_tol) and
+  !> sets the values for the solver and
   !> points the linear operator and preconditioner at those passed in.
   !> @param[in] lin_op The linear operator the solver will use
   !> @param[in] prec The preconditioner the solver will use
@@ -1772,10 +1785,11 @@ contains
     real(kind=r_def),                             intent(in) :: rho_relax
     type(jacobi_type) :: self
 
+    allocate( self%a_tol(1), self%r_tol(1) )
     self%lin_op                => lin_op
     self%prec                  => prec
-    self%r_tol                 = r_tol
-    self%a_tol                 = a_tol
+    self%r_tol(1)              = r_tol
+    self%a_tol(1)              = a_tol
     self%max_iter              = max_iter
     self%monitor_convergence   = monitor_convergence
     self%fail_on_non_converged = fail_on_non_converged
@@ -1830,8 +1844,8 @@ contains
              '("  jacobi iteration ",I6,": ||r|| = ",E12.4," ||r||/||r_0|| = ",E12.4)') iter, r_nrm, r_nrm/r_nrm_0
          call log_event(log_scratch_space,LOG_LEVEL_INFO)
 
-        if (      ( r_nrm/r_nrm_0 <= self%r_tol ) &
-             .or. ( r_nrm <= self%a_tol ) ) then
+        if (      ( r_nrm/r_nrm_0 <= self%r_tol(1) ) &
+             .or. ( r_nrm <= self%a_tol(1) ) ) then
            converged=.true.
            exit
         end if
@@ -1890,8 +1904,8 @@ contains
     implicit none
     class(abstract_linear_operator_type), target, intent(in) :: lin_op
     class(abstract_preconditioner_type),  target, intent(in) :: prec
-    real(kind=r_def),                             intent(in) :: r_tol
-    real(kind=r_def),                             intent(in) :: a_tol
+    real(kind=r_def), dimension(:),               intent(in) :: r_tol
+    real(kind=r_def), dimension(:),               intent(in) :: a_tol
     integer(kind=i_def),                          intent(in) :: max_iter
     logical(kind=l_def),                          intent(in) :: monitor_convergence
     logical(kind=l_def),                          intent(in) :: fail_on_non_converged
@@ -1899,10 +1913,11 @@ contains
     real(kind=r_def),                             intent(in) :: lmax
     type(chebyshev_type) :: self
 
+    allocate( self%a_tol(size(a_tol)), self%r_tol(size(r_tol)) )
     self%lin_op                => lin_op
     self%prec                  => prec
-    self%r_tol                 = r_tol
-    self%a_tol                 = a_tol
+    self%r_tol(:)              = r_tol(:)
+    self%a_tol(:)              = a_tol(:)
     self%max_iter              = max_iter
     self%monitor_convergence   = monitor_convergence
     self%fail_on_non_converged = fail_on_non_converged
@@ -1998,8 +2013,8 @@ contains
                '("chebyshev[",I4,",",I2,"], residual       = ",E16.8, ", initial = ",E16.8)') &
                  iter, n, final_norm(n)/init_norm(n), init_norm(n)
           call log_event(log_scratch_space,LOG_LEVEL_INFO)
-          if (   final_norm(n)/init_norm(n) < self%r_tol &
-            .or. final_norm(n) < self%a_tol ) then
+          if (   final_norm(n)/init_norm(n) < self%r_tol(n) &
+            .or. final_norm(n) < self%a_tol(n) ) then
             ! This field is converged
             converged(n) = .true.
           else

@@ -309,8 +309,8 @@ contains
          call get_minmax_eigenvalues(lmin, lmax, fs)
          mass_matrix_solver = chebyshev_type( mass_matrix_operator,       &
                                               mass_matrix_preconditioner, &
-                                              tolerance,                  &
-                                              solver_a_tol,               &
+                                              (/tolerance/),              &
+                                              (/solver_a_tol/),           &
                                               maximum_iterations,         &
                                               monitor_convergence,        &
                                               fail_on_non_converged,      &
