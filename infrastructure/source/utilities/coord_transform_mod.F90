@@ -607,7 +607,7 @@ pure function cart2sphere_vector(x_vec, cartesian_vec) result ( spherical_vec )
   real(kind=r_def), intent(in)  :: cartesian_vec(3)
   real(kind=r_def)              :: spherical_vec(3)
 
-  real(kind=r_def)              :: r, t, phi
+  real(kind=r_def)              :: r, t, phi, z_over_r
 
   t = x_vec(1)**2 + x_vec(2)**2
   r = sqrt(t + x_vec(3)**2)
@@ -622,7 +622,8 @@ pure function cart2sphere_vector(x_vec, cartesian_vec) result ( spherical_vec )
                       + x_vec(3)*cartesian_vec(3)) / r
 
   ! Convert from (dlambda/dt,dphi/dt,dr/dt) to (u,v,w) in m/s
-  phi = 0.5_r_def*PI - acos(x_vec(3)/r)
+  z_over_r = max(-1.0_r_def, min(1.0_r_def, x_vec(3)/r))
+  phi = 0.5_r_def*PI - acos(z_over_r)
   spherical_vec(1) = spherical_vec(1)*r*cos(phi)
   spherical_vec(2) = spherical_vec(2)*r
 
@@ -666,7 +667,7 @@ subroutine cart2sphere_scalar(vector_x, vector_y, vector_z, spherical_u, spheric
   real(kind=r_def), intent(inout)  :: spherical_u, spherical_v, spherical_w
   real(kind=r_def)                 :: spherical_vec(2)
 
-  real(kind=r_def)              :: r, t, phi
+  real(kind=r_def)              :: r, t, phi, z_over_r
 
   t = vector_x**2 + vector_y**2
   r = sqrt(t + vector_z**2)
@@ -681,7 +682,8 @@ subroutine cart2sphere_scalar(vector_x, vector_y, vector_z, spherical_u, spheric
                       + vector_z*spherical_w) / r
 
   ! Convert from (dlambda/dt,dphi/dt,dr/dt) to (u,v,w) in m/s
-  phi = 0.5_r_def*PI - acos(vector_z/r)
+  z_over_r = max(-1.0_r_def, min(1.0_r_def, vector_z/r))
+  phi = 0.5_r_def*PI - acos(z_over_r)
   spherical_u = spherical_vec(1)*r*cos(phi)
   spherical_v = spherical_vec(2)*r
 
