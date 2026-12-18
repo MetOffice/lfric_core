@@ -66,9 +66,6 @@ subroutine initialise( program_name, modeldb)
   character(*),         intent(in)    :: program_name
   type(modeldb_type),   intent(inout) :: modeldb
 
-  ! Coordinate fields
-  type(field_type), pointer :: chi(:)
-  type(field_type), pointer :: panel_id
   type(mesh_type),  pointer :: mesh
 
   character(str_def), allocatable :: base_mesh_names(:)
@@ -267,7 +264,6 @@ subroutine initialise( program_name, modeldb)
     call init_lbc_fields( mesh, chi_inventory, modeldb )
   end if
 
-  nullify(mesh, chi, panel_id)
   deallocate(base_mesh_names)
 
 end subroutine initialise

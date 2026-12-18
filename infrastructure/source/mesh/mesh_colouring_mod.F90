@@ -70,6 +70,19 @@ contains
     ! Colour routines return true or false depending on whether they worked
     logical(l_def) :: colour_ok
 
+    ! A mesh with no cells, e.g. a partition of an LBC mesh that does not
+    ! intersect the rim, has nothing to colour. The colouring algorithms
+    ! assume at least one cell, so return the standard four colours, each
+    ! containing no cells, so that colour-indexed arrays remain valid.
+    if (num_cells == 0) then
+      num_colours = 4
+      allocate( num_cell_per_colour(num_colours), source=0_i_def )
+      allocate( cells_in_colour(num_colours, 0) )
+      call log_event( 'set_colours: Mesh has no cells to colour', &
+                      LOG_LEVEL_DEBUG )
+      return
+    end if
+
     colour_ok = .false.
     npanels_global_mesh = local_mesh%get_num_panels_global_mesh()
     if (npanels_global_mesh == 6) then

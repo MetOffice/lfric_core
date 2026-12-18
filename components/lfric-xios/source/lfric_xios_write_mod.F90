@@ -156,6 +156,7 @@ subroutine write_field_generic(field_name, field_proxy)
   integer(i_def) :: hdim          ! horizontal dimension, domain size
   integer(i_def) :: vdim          ! vertical dimension
   real(dp_xios), allocatable :: xios_data(:)
+  real(dp_xios), allocatable :: empty_xios_data(:,:)
   logical(l_def) :: legacy
   integer(tik)   :: timing_id
 
@@ -186,10 +187,17 @@ subroutine write_field_generic(field_name, field_proxy)
 
   if (legacy) then
     call xios_send_field( field_name, reshape(xios_data, (/ 1, undf /)) )
+  else if (undf == 0) then
+    ! Empty-partition compatibility workaround: a named array
+    ! avoids the wrapper copy-back SIGSEGV observed with XIOS 3.0.7.2
+    ! built using CCE 15.0.0, with or without a separate XIOS server.
+    allocate(empty_xios_data(vdim, hdim))
+    call xios_send_field( field_name, empty_xios_data )
+    deallocate(empty_xios_data)
   else
+    ! RESHAPE runs in production too; only the total element count matters
+    ! to XIOS here. The mock additionally needs this two-dimensional shape.
     call xios_send_field( field_name, reshape(xios_data, (/vdim, hdim/)) )
-    ! The shape is only necessary for the mock implementation, and
-    ! the only thing that matters is the product of the dimensions.
   end if
 
   deallocate(xios_data)

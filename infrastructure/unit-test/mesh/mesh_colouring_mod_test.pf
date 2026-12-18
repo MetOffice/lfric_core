@@ -29,7 +29,8 @@ module mesh_colouring_mod_test
   private
   public test_compute_colours_cubedsphere, &
          test_compute_colours_biperiodic,  &
-         test_compute_colours_generic
+         test_compute_colours_generic,     &
+         test_compute_colours_no_cells
   !
   ! pFUnit depends on symbol spillage
   !
@@ -457,6 +458,44 @@ subroutine test_compute_colours_generic(this)
 
   return
 end subroutine test_compute_colours_generic
+!-------------------------------------------------------------------------------
+! A mesh with no cells, such as an LBC mesh partition away from the rim, must
+! colour without accessing any cell data.
+@Test( npes=[1] )
+subroutine test_compute_colours_no_cells(this)
+
+  use mesh_colouring_mod, only : set_colours
+
+  implicit none
+
+  class(compute_colours_test_type), intent(inout) :: this
+
+  integer(i_def), parameter :: num_cells = 0
+  integer(i_def), parameter :: number_horizontal_faces = 4
+
+  type(local_mesh_type), target  :: local_mesh
+  type(local_mesh_type), pointer :: local_mesh_ptr
+
+  integer(i_def)              :: cell_next(number_horizontal_faces, num_cells)
+  integer(i_def)              :: num_colours
+  integer(i_def), allocatable :: num_cell_per_colour(:)
+  integer(i_def), allocatable :: cells_in_colour(:,:)
+
+  ! A single-panel mesh selects the planar quadrilateral algorithm
+  call local_mesh%initialise_unit_test()
+  local_mesh_ptr => local_mesh
+
+  call set_colours( num_cells, cell_next, num_colours,         &
+                    num_cell_per_colour, cells_in_colour,      &
+                    number_horizontal_faces, local_mesh_ptr )
+
+  @assertEqual(4, num_colours)
+  @assertEqual(num_colours, size(num_cell_per_colour))
+  @assertEqual(0, sum(num_cell_per_colour))
+  @assertEqual(num_colours, size(cells_in_colour, 1))
+  @assertEqual(0, size(cells_in_colour, 2))
+
+end subroutine test_compute_colours_no_cells
 !-------------------------------------------------------------------------------
 !-------------------------------------------------------------------------------
 end module mesh_colouring_mod_test

@@ -13,6 +13,7 @@ module apply_lbc_fields_alg_mod
   use driver_modeldb_mod,            only: modeldb_type
   use integer_field_mod,             only: integer_field_type
   use field_mod,                     only: field_type
+  use mesh_mod,                      only: mesh_type
   use field_parent_mod,              only: field_parent_type
   use field_collection_iterator_mod, only: field_collection_iterator_type
   use field_collection_mod,          only: field_collection_type
@@ -53,8 +54,11 @@ subroutine apply_lbc_fields( modeldb )
   type(integer_field_type), pointer :: int_lbc_field
   type(integer_field_type), pointer :: int_lam_field
 
+  type(mesh_type), pointer :: lbc_mesh
+
   character(str_def) :: lam_field_name
 
+  lbc_mesh      => null()
   field_item    => null()
   lbc_field     => null()
   lam_field     => null()
@@ -86,6 +90,9 @@ subroutine apply_lbc_fields( modeldb )
       lbc_field      => field_item
       lam_field_name =  lbc_field%get_name()
 
+      lbc_mesh => lbc_field%get_mesh()
+      if ( lbc_mesh%get_ncells_2d() == 0 ) cycle
+
       if ( lam_fields%field_exists( trim(lam_field_name) ) ) then
         call lam_fields%get_field( trim(lam_field_name), lam_field )
         call invoke_apply_real_lbc_kernel_type( lam_field, &
@@ -96,6 +103,9 @@ subroutine apply_lbc_fields( modeldb )
 
       int_lbc_field  => field_item
       lam_field_name =  int_lbc_field%get_name()
+
+      lbc_mesh => int_lbc_field%get_mesh()
+      if ( lbc_mesh%get_ncells_2d() == 0 ) cycle
 
       if ( lam_fields%field_exists( trim(lam_field_name) ) ) then
         call lam_fields%get_field( trim(lam_field_name), int_lam_field )

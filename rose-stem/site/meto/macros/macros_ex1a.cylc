@@ -69,7 +69,7 @@
                         ocean_nodes|int +
                         river_nodes|int +
                         xios_nodes|int %}
-    {% set select_str = select_str~":coretype="~platform %}
+    {% set select_str = select_str~":coretype="~site_vars.node_type %}
     {% if "crayhost" in site_vars %}
         {% set select_str = select_str~":crayhost="~site_vars["crayhost"] %}
     {% endif %}
